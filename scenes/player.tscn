@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://c30v2aruabgvt"]
 
-[ext_resource type="Script" uid="uid://ctt7hhgcbu4td" path="res://scripts/Player.gd" id="1_3vyb7"]
+[ext_resource type="Script" uid="uid://ctt7hhgcbu4td" path="res://scripts/player.gd" id="1_3vyb7"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 
-[node name="Node3D" type="Node3D" unique_id=390725875]
+[node name="Player" type="Node3D" unique_id=390725875]
 
 [node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=2030259296]
 script = ExtResource("1_3vyb7")
@@ -21,3 +21,6 @@ spot_attenuation = 2.0
 
 [node name="Camera3D" type="Camera3D" parent="CharacterBody3D/Head" unique_id=574221215]
 fov = 80.0
+
+[node name="RayCast3D" type="RayCast3D" parent="CharacterBody3D/Head/Camera3D" unique_id=1271639877]
+target_position = Vector3(0, 0, -2)

@@ -1,12 +1,21 @@
 [gd_scene format=3 uid="uid://dsuav063urk32"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5f452"]
+[ext_resource type="Script" uid="uid://beqho023j0mqp" path="res://scripts/door.gd" id="1_hpvv5"]
 
-[node name="Node3D" type="Node3D" unique_id=1030865849]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3vyb7"]
+albedo_color = Color(0.60784316, 0.60784316, 0.60784316, 1)
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1792539909]
+[sub_resource type="BoxShape3D" id="BoxShape3D_g2els"]
 
-[node name="CSGBox3D" type="CSGBox3D" parent="StaticBody3D" unique_id=1356214144]
+[node name="Door" type="Node3D" unique_id=1030865849]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=723335322]
-shape = SubResource("BoxShape3D_5f452")
+[node name="Door" type="StaticBody3D" parent="." unique_id=1792539909]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 0.2, 0, 0, 0)
+script = ExtResource("1_hpvv5")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Door" unique_id=1356214144]
+use_collision = true
+material = SubResource("StandardMaterial3D_3vyb7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Door" unique_id=723335322]
+shape = SubResource("BoxShape3D_g2els")

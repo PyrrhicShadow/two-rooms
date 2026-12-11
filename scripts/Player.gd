@@ -3,6 +3,7 @@ extends CharacterBody3D
 @export var look_sensitivity := 10
 @onready var head: Node3D = $Head
 @onready var flashlight: Light3D = $Head/Flashlight
+@onready var look_dir: RayCast3D = $Head/Camera3D/RayCast3D
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
@@ -19,11 +20,14 @@ func _process(delta: float) -> void:
 	
 	# Toggle the flashlight on/off 
 	if Input.is_action_just_pressed("flashlight"): 
-		if (flashlight.visible): 
-			flashlight.visible = false 
-		else: 
-			flashlight.visible = true
-	
+		flashlight.visible = not flashlight.visible 
+
+			
+	# Interact logic 
+	if Input.is_action_just_pressed("interact") and look_dir.is_colliding(): 
+		var other: Node3D = look_dir.get_collider()
+		if other.has_method("interact"): 
+			other.interact(); 
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
