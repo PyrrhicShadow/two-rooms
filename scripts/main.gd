@@ -12,10 +12,6 @@ func _ready() -> void:
 	change_room()
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
 func change_room() -> void: 
 	if is_transitioning: 
 		return 
@@ -30,15 +26,16 @@ func change_room() -> void:
 	for c: Node in room_holder.get_children():
 		room_holder.remove_child(c)
 		c.queue_free()
-			
+
 	# Instatiate a random Room using @GlobalScope.seed()
-	room_holder.add_child(rooms.pick_random().instantiate()) 
+	var new_room: Node = rooms.pick_random().instantiate()
+	room_holder.add_child(new_room) 
 	
 	# Spawn Player at Room's Spawn Point
-	player.global_position = room_holder.get_child(0).get_node("SpawnPoint").global_position
+	player.global_position = new_room.get_node("SpawnPoint").global_position
 	
 	# Wire new door
-	_on_room_loaded(room_holder.get_child(0))
+	_on_room_loaded(new_room)
 	
 	# Fade in 
 	var fade_back_in = create_tween()
