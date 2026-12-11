@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dsuav063urk32"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5f452"]
+
+[node name="Node3D" type="Node3D" unique_id=1030865849]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1792539909]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="StaticBody3D" unique_id=1356214144]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=723335322]
+shape = SubResource("BoxShape3D_5f452")

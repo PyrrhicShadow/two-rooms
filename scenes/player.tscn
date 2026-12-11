@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://c30v2aruabgvt"]
+
+[ext_resource type="Script" uid="uid://ctt7hhgcbu4td" path="res://scripts/Player.gd" id="1_3vyb7"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
+
+[node name="Node3D" type="Node3D" unique_id=390725875]
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=2030259296]
+script = ExtResource("1_3vyb7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=173574445]
+shape = SubResource("CapsuleShape3D_u8vuu")
+
+[node name="Head" type="Node3D" parent="CharacterBody3D" unique_id=1802066952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6399101, 0)
+
+[node name="Flashlight" type="SpotLight3D" parent="CharacterBody3D/Head" unique_id=605140666]
+spot_range = 10.0
+spot_attenuation = 2.0
+
+[node name="Camera3D" type="Camera3D" parent="CharacterBody3D/Head" unique_id=574221215]
+fov = 80.0
