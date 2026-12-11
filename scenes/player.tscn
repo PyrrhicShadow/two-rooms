@@ -4,23 +4,23 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
 
-[node name="Player" type="Node3D" unique_id=390725875]
-
-[node name="CharacterBody3D" type="CharacterBody3D" parent="." unique_id=2030259296]
+[node name="Player" type="CharacterBody3D" unique_id=908274121]
 script = ExtResource("1_3vyb7")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CharacterBody3D" unique_id=173574445]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=173574445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_u8vuu")
 
-[node name="Head" type="Node3D" parent="CharacterBody3D" unique_id=1802066952]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6399101, 0)
+[node name="Head" type="Node3D" parent="." unique_id=1802066952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, 0)
 
-[node name="Flashlight" type="SpotLight3D" parent="CharacterBody3D/Head" unique_id=605140666]
+[node name="Flashlight" type="SpotLight3D" parent="Head" unique_id=605140666]
 spot_range = 10.0
 spot_attenuation = 2.0
 
-[node name="Camera3D" type="Camera3D" parent="CharacterBody3D/Head" unique_id=574221215]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=574221215]
+current = true
 fov = 80.0
 
-[node name="RayCast3D" type="RayCast3D" parent="CharacterBody3D/Head/Camera3D" unique_id=1271639877]
+[node name="RayCast3D" type="RayCast3D" parent="Head/Camera3D" unique_id=1271639877]
 target_position = Vector3(0, 0, -2)

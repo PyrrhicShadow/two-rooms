@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bf0npgh3vdw4w"]
+
+[ext_resource type="PackedScene" uid="uid://dsuav063urk32" path="res://scenes/door.tscn" id="1_smxr8"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1tnb"]
+albedo_color = Color(0.93333334, 0.4509804, 0.15686275, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6o5bp"]
+albedo_color = Color(0.93333334, 0.4509804, 0.15686275, 1)
+
+[node name="Room" type="Node3D" unique_id=1566731268]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=247897394]
+omni_range = 10.0
+omni_attenuation = 2.0
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=284344114]
+use_collision = true
+size = Vector3(10.5, 4.5, 10.5)
+material = SubResource("StandardMaterial3D_f1tnb")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="CSGBox3D" unique_id=101073549]
+operation = 2
+size = Vector3(10, 4, 10)
+material = SubResource("StandardMaterial3D_6o5bp")
+
+[node name="SpawnPoint" type="Marker3D" parent="." unique_id=212955504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+
+[node name="Door" parent="." unique_id=1030865849 instance=ExtResource("1_smxr8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)

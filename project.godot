@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Two Rooms"
-run/main_scene="uid://i7i0edqicy0j"
+run/main_scene="uid://tgk30214drpg"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
