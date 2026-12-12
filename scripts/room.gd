@@ -4,25 +4,28 @@ extends Node3D
 signal player_entered(room: Room)
 
 @onready var doors_root: Node3D = $Doors
-@onready var bounds: Area3D = $Bounds
-@onready var room_light: Light3D = $OmniLight3D
+@onready var bounds: Area3D = get_node_or_null("Bounds")
+@onready var room_light: Light3D = get_node_or_null("OmniLight3D")
 
 var base_light_color: Color 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	bounds.body_entered.connect(_on_bounds_body_entered)
-	base_light_color = room_light.light_color
+	if bounds:
+		bounds.body_entered.connect(_on_bounds_body_entered)
+	if room_light:
+		base_light_color = room_light.light_color
 	
 func _on_bounds_body_entered(body: Node3D) -> void: 
 	if body is CharacterBody3D: 
 		player_entered.emit(self) 
 		
 func set_alarm(on: bool) -> void: 
-	if on: 
-		room_light.light_color = Color.RED
-	else: 
-		room_light.light_color = base_light_color
+	if room_light: 
+		if on: 
+			room_light.light_color = Color.RED
+		else: 
+			room_light.light_color = base_light_color
 		
 func get_doors() -> Array[Door]: 
 	var result: Array[Door] = []

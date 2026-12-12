@@ -1,5 +1,6 @@
 class_name Door
 extends StaticBody3D
+
 signal used(door: Node3D) 
 signal closed
 signal warning_started
@@ -8,11 +9,12 @@ signal grace_expired
 
 @export var slide_distance := 3.5
 @export var move_time := 0.5
-@export var stay_open_time := 4.0
+@export var stay_open_time := 3.0
 @export var grace_time := 5.0
 
 var is_open := false
 var partner: Door 
+var kind: RoomKinds.Kind = RoomKinds.Kind.SAFE
 var _tween: Tween 
 var _warning := false
 var _debug_counter := 0.0
@@ -20,6 +22,7 @@ var _debug_counter := 0.0
 @onready var slider: Node3D = $Slider
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var doorway: Area3D = $Doorway
+@onready var door_body: CSGShape3D = $Slider/CSGBox3D
 
 func _ready() -> void: 
 	doorway.body_exited.connect(_player_left_doorway)
@@ -83,6 +86,22 @@ func close() -> void:
 	# Doors should close in pairs
 	if is_instance_valid(partner): 
 		partner.close()
+
+func set_kind(k: RoomKinds.Kind) -> void: 
+	kind = k 
+	
+	var decoration: StandardMaterial3D = StandardMaterial3D.new()
+	match k: 
+		RoomKinds.Kind.VOID:
+			decoration.albedo_color = Color.DARK_SLATE_GRAY
+		RoomKinds.Kind.FATAL: 
+			decoration.albedo_color = Color.CRIMSON
+		RoomKinds.Kind.HOUSE: 
+			decoration.albedo_color = Color.BEIGE
+		_: 
+			decoration.albedo_color = Color.LIGHT_GRAY
+	
+	door_body.material_override = decoration
 
 # Re-enable door collision
 func _finish_close() -> void: 

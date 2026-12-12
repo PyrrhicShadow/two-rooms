@@ -6,14 +6,15 @@
 [ext_resource type="PackedScene" uid="uid://bf0npgh3vdw4w" path="res://scenes/room_b.tscn" id="3_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="4_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://bx8ody88cdsk3" path="res://scenes/room_c.tscn" id="5_tefeu"]
+[ext_resource type="PackedScene" uid="uid://h2mwlbdhk6sn" path="res://scenes/room_void.tscn" id="6_o6xl0"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
-background_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
 
 [node name="Main" type="Node3D" unique_id=25715714]
 script = ExtResource("1_0wfyh")
 safe_rooms = Array[PackedScene]([ExtResource("4_tbgi4"), ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("5_tefeu")])
+void_room = ExtResource("6_o6xl0")
 
 [node name="RoomHolder" type="Node3D" parent="." unique_id=401133457]
 

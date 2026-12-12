@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://h2mwlbdhk6sn"]
+
+[ext_resource type="Script" uid="uid://blmauhy3br3f" path="res://scripts/room.gd" id="1_s8n5a"]
+[ext_resource type="PackedScene" uid="uid://dsuav063urk32" path="res://scenes/door.tscn" id="2_vqa14"]
+
+[node name="Node3D" type="Node3D" unique_id=990984348]
+script = ExtResource("1_s8n5a")
+
+[node name="Doors" type="Node3D" parent="." unique_id=1064860287]
+
+[node name="Door" parent="Doors" unique_id=1568828902 instance=ExtResource("2_vqa14")]

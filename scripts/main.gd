@@ -1,6 +1,7 @@
 extends Node3D
 
 @export var safe_rooms: Array[PackedScene]
+@export var void_room: PackedScene
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
@@ -9,6 +10,15 @@ var is_transitioning := false
 var current_room: Room 
 var neighbor_room: Room 
 var _fade_speed := 2.0
+var _rng := RandomNumberGenerator.new()
+
+# Room weights & pity 
+# TODO: move to Array[RoomEntry] (see _get_room_weighted)
+var pity_normal := 0 
+var pity_hazard := 0
+var pity_story := 0
+var weight_safe := 80.0
+var weight_void := 20.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -18,10 +28,10 @@ func _process(delta: float) -> void:
 	if player.global_position.y < -20.0: 
 		kill_player()
 
-
 func _register_room(room: Room) -> void: 
 	room.player_entered.connect(_on_player_entered_room)
 	for door in room.get_doors(): 
+		door.set_kind(_get_room_weighted())
 		door.used.connect(_on_door_used)
 		door.closed.connect(_on_door_closed)
 		door.warning_started.connect(_set_alarm.bind(true))
@@ -31,16 +41,30 @@ func _register_room(room: Room) -> void:
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
 	
-func _get_room_weighted() -> Room: 
+func _get_room_weighted() -> RoomKinds.Kind: 
 	# TODO: implement other room types 
 	# determine probability of encountering each type 
-	# remove story room from running list once encountered
-	var new_room: Room = safe_rooms.pick_random().instantiate()
-	return new_room
-		
+	# Create RoomEntry Resource subclass with scene, kind, & weight
+	
+	# Roll for a room type
+	var idx := _rng.rand_weighted(PackedFloat32Array([weight_safe, weight_void]))
+	
+	if idx == 1:
+		return RoomKinds.Kind.VOID
+
+	return RoomKinds.Kind.SAFE
+
 func _spawn_room_at(door_a: Door) -> Room: 
 	# Pick new room
-	var room: Room = _get_room_safe()
+	var room: Room = null 
+	match door_a.kind: 
+		RoomKinds.Kind.SAFE: 
+			room = _get_room_safe()
+		RoomKinds.Kind.VOID:
+			room = void_room.instantiate()
+		_: 
+			room = _get_room_safe()
+	
 	room_holder.add_child(room)
 	
 	# Pick connecting door 
@@ -55,6 +79,8 @@ func _spawn_room_at(door_a: Door) -> Room:
 	door_a.partner = door_b
 	door_b.partner = door_a
 	_register_room(room) 
+	# mirrored door decorations
+	door_b.set_kind(door_a.kind) 
 	
 	return room
 	
@@ -99,7 +125,7 @@ func respawn() -> void:
 	
 	# Fade in 
 	var fade_back_in = create_tween()
-	fade_back_in.tween_property(color_rect, "color:a", 0.0, _fade_speed) 
+	fade_back_in.tween_property(color_rect, "color:a", 0.0, _fade_speed/2.0) 
 	await fade_back_in.finished
 	
 	is_transitioning = false
