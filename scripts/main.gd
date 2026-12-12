@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var rooms: Array[PackedScene]
+@export var safe_rooms: Array[PackedScene]
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
@@ -18,13 +18,20 @@ func _register_room(room: Room) -> void:
 	for door in room.get_doors(): 
 		door.used.connect(_on_door_used)
 		door.closed.connect(_on_door_closed)
-		
+
+func _get_room_safe() -> Room: 
+	return safe_rooms.pick_random().instantiate() 
+	
 func _get_room_weighted() -> Room: 
-	return rooms.pick_random().instantiate()
+	# TODO: implement other room types 
+	# determine probability of encountering each type 
+	# remove story room from running list once encountered
+	var new_room: Room = safe_rooms.pick_random().instantiate()
+	return new_room
 		
 func _spawn_room_at(door_a: Door) -> Room: 
 	# Pick new room
-	var room: Room = _get_room_weighted()
+	var room: Room = _get_room_safe()
 	room_holder.add_child(room)
 	
 	# Pick connecting door 
@@ -51,7 +58,7 @@ func _on_player_entered_room(room: Room) -> void:
 
 func change_room() -> void: 
 	# Instatiate a random Room using @GlobalScope.seed()
-	var new_room: Node = rooms.pick_random().instantiate()
+	var new_room: Node = _get_room_weighted()
 	room_holder.add_child(new_room)
 	
 	neighbor_room = null 
@@ -75,7 +82,7 @@ func respawn() -> void:
 		c.queue_free()
 
 	# Instatiate a random Room using @GlobalScope.seed()
-	var new_room: Node = rooms.pick_random().instantiate()
+	var new_room: Node = _get_room_weighted()
 	room_holder.add_child(new_room) 
 	
 	# Spawn Player at Room's Spawn Point
@@ -92,11 +99,6 @@ func respawn() -> void:
 	await fade_back_in.finished
 	
 	is_transitioning = false
-	
-func _on_room_loaded(new_room: Node) -> void: 
-	neighbor_room = null 
-	current_room = new_room as Room 
-	_register_room(new_room)
 	
 func _on_door_used(door: Node3D) -> void: 
 	print("Door used: ", door.name)
