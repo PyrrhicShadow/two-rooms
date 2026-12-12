@@ -6,13 +6,57 @@ extends Node3D
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
 
 var is_transitioning := false 
+var current_room: Room 
+var neighbor_room: Room 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	change_room()
+	respawn()
 
+func _register_room(room: Room) -> void: 
+	room.player_entered.connect(_on_player_entered_room)
+	for door in room.get_doors(): 
+		door.used.connect(_on_door_used)
+		door.closed.connect(_on_door_closed)
+		
+func _spawn_room_at(door_a: Door) -> Room: 
+	# Pick new room
+	var room: Room = rooms.pick_random().instantiate()
+	room_holder.add_child(room)
+	
+	# Pick connecting door 
+	var door_b: Door = room.get_doors().pick_random()
+	
+	# Place new room so door_b coincides with door_a, facing the opposite way
+	var b_local := room.global_transform.affine_inverse() * door_b.global_transform
+	var flip := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	room.global_transform = door_a.global_transform * flip * b_local.affine_inverse()
+	
+	# Assign door pairs & colliders
+	door_a.partner = door_b
+	door_b.partner = door_a
+	_register_room(room) 
+	
+	return room
+	
+func _on_player_entered_room(room: Room) -> void: 
+	if room == current_room: 
+		return 
+		
+	neighbor_room = current_room # the room player just left becomes the one behind them 
+	current_room = room 
 
 func change_room() -> void: 
+	# Instatiate a random Room using @GlobalScope.seed()
+	var new_room: Node = rooms.pick_random().instantiate()
+	room_holder.add_child(new_room)
+	
+	neighbor_room = null 
+	current_room = new_room as Room 
+	_register_room(new_room)
+
+# Respawns player to the center of a safe room
+func respawn() -> void: 
 	if is_transitioning: 
 		return 
 	is_transitioning = true
@@ -35,7 +79,9 @@ func change_room() -> void:
 	player.global_position = new_room.get_node("SpawnPoint").global_position
 	
 	# Wire new door
-	_on_room_loaded(new_room)
+	neighbor_room = null 
+	current_room = new_room as Room 
+	_register_room(new_room)
 	
 	# Fade in 
 	var fade_back_in = create_tween()
@@ -44,10 +90,20 @@ func change_room() -> void:
 	
 	is_transitioning = false
 	
-func _on_room_loaded(room: Node) -> void: 
-	var door: = room.get_node("Door")
-	door.used.connect(_on_door_used)
+func _on_room_loaded(new_room: Node) -> void: 
+	neighbor_room = null 
+	current_room = new_room as Room 
+	_register_room(new_room)
 	
 func _on_door_used(door: Node3D) -> void: 
-	change_room()
 	print("Door used: ", door.name)
+	if neighbor_room != null: # one open doorway at a time
+		return 
+	neighbor_room = _spawn_room_at(door)
+	door.open()
+
+func _on_door_closed() -> void: 
+	if neighbor_room == null: 
+		return 
+	neighbor_room.queue_free()
+	neighbor_room = null

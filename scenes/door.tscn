@@ -2,19 +2,20 @@
 
 [ext_resource type="Script" uid="uid://beqho023j0mqp" path="res://scripts/door.gd" id="1_hpvv5"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3vyb7"]
-albedo_color = Color(0.90234375, 0.90234375, 0.90234375, 1)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_g2els"]
 size = Vector3(3, 3, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3vyb7"]
+albedo_color = Color(0.90234375, 0.90234375, 0.90234375, 1)
 
 [node name="Door" type="StaticBody3D" unique_id=1568828902]
 script = ExtResource("1_hpvv5")
 
-[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1356214144]
-use_collision = true
-size = Vector3(3, 3, 0.2)
-material = SubResource("StandardMaterial3D_3vyb7")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=723335322]
 shape = SubResource("BoxShape3D_g2els")
+
+[node name="Slider" type="Node3D" parent="." unique_id=1376827972]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Slider" unique_id=1356214144]
+size = Vector3(3, 3, 0.2)
+material = SubResource("StandardMaterial3D_3vyb7")
