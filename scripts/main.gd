@@ -10,14 +10,14 @@ var is_transitioning := false
 var current_room: Room 
 var neighbor_room: Room 
 var _death_timer := 0.0
-var _fade_speed := 1.0
+var _fade_speed := 2.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	respawn()
 	
 func _process(delta: float) -> void:
-	if _death_timer > 1:
+	if _death_timer > 1.0:
 		for body in death_plane.get_overlapping_bodies(): 
 			if body is CharacterBody3D: 
 				kill_player()
@@ -75,7 +75,9 @@ func respawn() -> void:
 	if is_transitioning: 
 		return 
 	is_transitioning = true
-	player.visible = false
+	
+	# Disable player movement
+	player.set_controls_enabled(false)
 	
 	# Fade out
 	var fade_to_black = create_tween() 
@@ -92,6 +94,7 @@ func respawn() -> void:
 	room_holder.add_child(new_room) 
 	
 	# Spawn Player at Room's Spawn Point
+	player.freeze_player_body()
 	player.global_position = new_room.get_node("SpawnPoint").global_position
 	
 	# Wire new door
@@ -105,7 +108,9 @@ func respawn() -> void:
 	await fade_back_in.finished
 	
 	is_transitioning = false
-	player.visible = true 
+	
+	# Re-enable player movement 
+	player.set_controls_enabled(true)
 	
 func _on_door_used(door: Node3D) -> void: 
 	print("Door used: ", door.name)

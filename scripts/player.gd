@@ -5,10 +5,15 @@ extends CharacterBody3D
 @onready var flashlight: Light3D = $Head/Flashlight
 @onready var look_dir: RayCast3D = $Head/Camera3D/RayCast3D
 
+var controls_enabled := true
+
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 
 func _process(delta: float) -> void: 
+	# Do not process inputs if player controls disabled 
+	if not controls_enabled: 
+		return
 	
 	# Get the input direction and handle the look yaw & pitch 
 	var input_dir := Input.get_vector("look_left", "look_right", "look_up", "look_down") 
@@ -30,18 +35,21 @@ func _process(delta: float) -> void:
 		if other.has_method("interact"): 
 			other.interact(); 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(delta: float) -> void:	
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
 	# Handle jump.
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	if controls_enabled and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
 	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_dir := Vector2.ZERO
+	# Only process inputs if player controls are enabled 
+	if controls_enabled: 
+		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
 		velocity.x = direction.x * SPEED
@@ -51,3 +59,9 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 
 	move_and_slide()
+
+func set_controls_enabled(on: bool) -> void: 
+	controls_enabled = on
+
+func freeze_player_body() -> void: 
+	velocity = Vector3.ZERO
