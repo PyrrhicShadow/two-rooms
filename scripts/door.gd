@@ -3,7 +3,7 @@ extends StaticBody3D
 signal used(door: Node3D) 
 signal closed
 
-@export var slide_distance := 3.0
+@export var slide_distance := 3.5
 @export var move_time := 0.5
 @export var stay_open_time := 6.0
 

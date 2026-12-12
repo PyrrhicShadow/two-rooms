@@ -2,16 +2,25 @@
 
 [ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="1_6o5bp"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x8123"]
-albedo_color = Color(0.52612895, 0.77734375, 0.45503047, 1)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u283e"]
+albedo_color = Color(0.5254902, 0.7764706, 0.45490196, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14vil"]
 albedo_color = Color(0.5254902, 0.7764706, 0.45490196, 1)
 
 [node name="Room" unique_id=1566731268 instance=ExtResource("1_6o5bp")]
 
-[node name="CSGBox3D" parent="." index="1" unique_id=284344114]
-material = SubResource("StandardMaterial3D_x8123")
-
-[node name="Interior" parent="CSGBox3D" index="0" unique_id=101073549]
+[node name="Interior" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="0" unique_id=101073549]
 material = SubResource("StandardMaterial3D_u283e")
+
+[node name="DoorSouth" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="1" unique_id=189161390]
+material = SubResource("StandardMaterial3D_14vil")
+
+[node name="DoorNorth" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="2" unique_id=801812586]
+material = SubResource("StandardMaterial3D_14vil")
+
+[node name="DoorEast" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="3" unique_id=959668063]
+material = SubResource("StandardMaterial3D_14vil")
+
+[node name="DoorWest" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="4" unique_id=1896959141]
+material = SubResource("StandardMaterial3D_14vil")

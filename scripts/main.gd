@@ -19,9 +19,12 @@ func _register_room(room: Room) -> void:
 		door.used.connect(_on_door_used)
 		door.closed.connect(_on_door_closed)
 		
+func _get_room_weighted() -> Room: 
+	return rooms.pick_random().instantiate()
+		
 func _spawn_room_at(door_a: Door) -> Room: 
 	# Pick new room
-	var room: Room = rooms.pick_random().instantiate()
+	var room: Room = _get_room_weighted()
 	room_holder.add_child(room)
 	
 	# Pick connecting door 

@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://c30v2aruabgvt" path="res://scenes/player.tscn" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://c45g0d11icle3" path="res://scenes/room_a.tscn" id="2_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://bf0npgh3vdw4w" path="res://scenes/room_b.tscn" id="3_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="4_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://bx8ody88cdsk3" path="res://scenes/room_c.tscn" id="5_tefeu"]
 
 [node name="Main" type="Node3D" unique_id=25715714]
 script = ExtResource("1_0wfyh")
-rooms = Array[PackedScene]([ExtResource("2_jyhfs"), ExtResource("2_jyhfs"), ExtResource("3_tbgi4")])
+rooms = Array[PackedScene]([ExtResource("4_tbgi4"), ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("5_tefeu")])
 
 [node name="RoomHolder" type="Node3D" parent="." unique_id=401133457]
 
