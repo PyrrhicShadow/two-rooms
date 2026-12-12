@@ -11,6 +11,9 @@
 background_mode = 1
 background_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_tefeu"]
+size = Vector3(100, 20, 100)
+
 [node name="Main" type="Node3D" unique_id=25715714]
 script = ExtResource("1_0wfyh")
 safe_rooms = Array[PackedScene]([ExtResource("4_tbgi4"), ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("5_tefeu")])
@@ -31,3 +34,9 @@ color = Color(0, 0, 0, 0)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1004020018]
 environment = SubResource("Environment_0wfyh")
+
+[node name="DeathPlane" type="Area3D" parent="." unique_id=1147009759]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DeathPlane" unique_id=1582978429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -50, 0)
+shape = SubResource("BoxShape3D_tefeu")

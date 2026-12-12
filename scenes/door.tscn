@@ -8,6 +8,9 @@ size = Vector3(3, 3, 0.2)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3vyb7"]
 albedo_color = Color(0.9019608, 0.9019608, 0.9019608, 1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_hpvv5"]
+size = Vector3(3, 3, 0.6)
+
 [node name="Door" type="StaticBody3D" unique_id=1568828902]
 script = ExtResource("1_hpvv5")
 
@@ -19,3 +22,8 @@ shape = SubResource("BoxShape3D_g2els")
 [node name="CSGBox3D" type="CSGBox3D" parent="Slider" unique_id=1356214144]
 size = Vector3(3, 3, 0.6)
 material = SubResource("StandardMaterial3D_3vyb7")
+
+[node name="Doorway" type="Area3D" parent="." unique_id=1027561842]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Doorway" unique_id=1427551788]
+shape = SubResource("BoxShape3D_hpvv5")

@@ -21,6 +21,7 @@ func _process(delta: float) -> void:
 	# Toggle the flashlight on/off 
 	if Input.is_action_just_pressed("flashlight"): 
 		flashlight.visible = not flashlight.visible 
+		print("Flashlight: ", flashlight.visible)
 
 			
 	# Interact logic 

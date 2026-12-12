@@ -4,20 +4,34 @@ extends Node3D
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
+@onready var death_plane: Area3D = $DeathPlane
 
 var is_transitioning := false 
 var current_room: Room 
 var neighbor_room: Room 
+var _death_timer := 0.0
+var _fade_speed := 1.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	respawn()
+	
+func _process(delta: float) -> void:
+	if _death_timer > 1:
+		for body in death_plane.get_overlapping_bodies(): 
+			if body is CharacterBody3D: 
+				kill_player()
+	else: 
+		_death_timer += delta
 
 func _register_room(room: Room) -> void: 
 	room.player_entered.connect(_on_player_entered_room)
 	for door in room.get_doors(): 
 		door.used.connect(_on_door_used)
 		door.closed.connect(_on_door_closed)
+		door.warning_started.connect(_set_alarm.bind(true))
+		door.warning_ended.connect(_set_alarm.bind(false))
+		door.grace_expired.connect(kill_player)
 
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
@@ -61,10 +75,11 @@ func respawn() -> void:
 	if is_transitioning: 
 		return 
 	is_transitioning = true
+	player.visible = false
 	
 	# Fade out
 	var fade_to_black = create_tween() 
-	fade_to_black.tween_property(color_rect, "color:a", 1.0, 0.4) 
+	fade_to_black.tween_property(color_rect, "color:a", 1.0, _fade_speed) 
 	await fade_to_black.finished
 	
 	# Destroy previous Room if exists
@@ -86,10 +101,11 @@ func respawn() -> void:
 	
 	# Fade in 
 	var fade_back_in = create_tween()
-	fade_back_in.tween_property(color_rect, "color:a", 0.0, 0.4) 
+	fade_back_in.tween_property(color_rect, "color:a", 0.0, _fade_speed) 
 	await fade_back_in.finished
 	
 	is_transitioning = false
+	player.visible = true 
 	
 func _on_door_used(door: Node3D) -> void: 
 	print("Door used: ", door.name)
@@ -103,3 +119,12 @@ func _on_door_closed() -> void:
 		return 
 	neighbor_room.queue_free()
 	neighbor_room = null
+
+func _set_alarm(on: bool) -> void: 
+	current_room.set_alarm(on)
+	neighbor_room.set_alarm(on)
+
+func kill_player() -> void: 
+	# TODO: add additional death effects
+	print("Player died! Respawning...")
+	respawn()
