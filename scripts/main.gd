@@ -56,15 +56,6 @@ func _on_player_entered_room(room: Room) -> void:
 	neighbor_room = current_room # the room player just left becomes the one behind them 
 	current_room = room 
 
-func change_room() -> void: 
-	# Instatiate a random Room using @GlobalScope.seed()
-	var new_room: Node = _get_room_weighted()
-	room_holder.add_child(new_room)
-	
-	neighbor_room = null 
-	current_room = new_room as Room 
-	_register_room(new_room)
-
 # Respawns player to the center of a safe room
 func respawn() -> void: 
 	if is_transitioning: 

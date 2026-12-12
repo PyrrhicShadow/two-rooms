@@ -5,7 +5,7 @@ signal closed
 
 @export var slide_distance := 3.5
 @export var move_time := 0.5
-@export var stay_open_time := 2.0
+@export var stay_open_time := 3.0
 
 var is_open := false
 var partner: Door 

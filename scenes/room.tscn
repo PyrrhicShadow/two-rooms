@@ -19,8 +19,9 @@ size = Vector3(10, 4, 10)
 script = ExtResource("1_ffxv4")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=247897394]
+light_energy = 2.0
 shadow_enabled = true
-omni_range = 10.0
+omni_range = 15.0
 omni_attenuation = 2.0
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=284344114]
@@ -63,16 +64,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
 [node name="Doors" type="Node3D" parent="." unique_id=817635810]
 
 [node name="DoorSouth" parent="Doors" unique_id=1030865849 instance=ExtResource("2_x8123")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6)
 
 [node name="DoorNorth" parent="Doors" unique_id=1568828902 instance=ExtResource("2_x8123")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -5.5)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -5.6)
 
 [node name="DoorEast" parent="Doors" unique_id=1771481901 instance=ExtResource("2_x8123")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.5, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.6, 0, 0)
 
 [node name="DoorWest" parent="Doors" unique_id=140326577 instance=ExtResource("2_x8123")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.5, 0, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.6, 0, 0)
 
 [node name="Bounds" type="Area3D" parent="." unique_id=393448415]
 

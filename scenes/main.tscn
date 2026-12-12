@@ -2,9 +2,18 @@
 
 [ext_resource type="Script" uid="uid://cqfsle5hn8a3x" path="res://scripts/main.gd" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://c30v2aruabgvt" path="res://scenes/player.tscn" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://c45g0d11icle3" path="res://scenes/room_a.tscn" id="2_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://bf0npgh3vdw4w" path="res://scenes/room_b.tscn" id="3_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="4_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://bx8ody88cdsk3" path="res://scenes/room_c.tscn" id="5_tefeu"]
+
+[sub_resource type="Environment" id="Environment_0wfyh"]
+background_mode = 1
+background_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
 
 [node name="Main" type="Node3D" unique_id=25715714]
 script = ExtResource("1_0wfyh")
+safe_rooms = Array[PackedScene]([ExtResource("4_tbgi4"), ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("5_tefeu")])
 
 [node name="RoomHolder" type="Node3D" parent="." unique_id=401133457]
 
@@ -19,3 +28,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1004020018]
+environment = SubResource("Environment_0wfyh")
