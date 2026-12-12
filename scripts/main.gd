@@ -4,12 +4,10 @@ extends Node3D
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
-@onready var death_plane: Area3D = $DeathPlane
 
 var is_transitioning := false 
 var current_room: Room 
 var neighbor_room: Room 
-var _death_timer := 0.0
 var _fade_speed := 2.0
 
 # Called when the node enters the scene tree for the first time.
@@ -17,12 +15,9 @@ func _ready() -> void:
 	respawn()
 	
 func _process(delta: float) -> void:
-	if _death_timer > 1.0:
-		for body in death_plane.get_overlapping_bodies(): 
-			if body is CharacterBody3D: 
-				kill_player()
-	else: 
-		_death_timer += delta
+	if player.global_position.y < -20.0: 
+		kill_player()
+
 
 func _register_room(room: Room) -> void: 
 	room.player_entered.connect(_on_player_entered_room)
@@ -90,7 +85,7 @@ func respawn() -> void:
 		c.queue_free()
 
 	# Instatiate a random Room using @GlobalScope.seed()
-	var new_room: Node = _get_room_weighted()
+	var new_room: Node = _get_room_safe()
 	room_holder.add_child(new_room) 
 	
 	# Spawn Player at Room's Spawn Point
