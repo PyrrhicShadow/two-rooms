@@ -150,6 +150,7 @@ func _player_left_doorway(body: Node3D) -> void:
 		
 func _reroll_ready() -> void: 
 	reroll_ready.emit(self)
+	reroll_timer.stop()
 	
 # Make new tween, make sure previous tween is gone
 func _new_tween() -> void: 

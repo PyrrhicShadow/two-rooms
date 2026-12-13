@@ -2,6 +2,7 @@ extends Node3D
 
 @export var safe_rooms: Array[PackedScene]
 @export var void_room: PackedScene
+@export var fatal_rooms: Array[PackedScene]
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
@@ -13,13 +14,14 @@ var _fade_speed := 2.0
 var _rng := RandomNumberGenerator.new()
 
 # Room weights & pity 
-# TODO: move to Array[RoomEntry] (see _get_room_weighted)
 var pity_normal := 0 
 var pity_hazard := 0
+var pity_fatal := 0
 var pity_story := 0
 var kind_weights := {
-	RoomKinds.Kind.SAFE: 60, 
+	RoomKinds.Kind.SAFE: 50, 
 	RoomKinds.Kind.HAZARD: 15.0, 
+	RoomKinds.Kind.FATAL: 10.0,
 	RoomKinds.Kind.STORY: 5.0, 
 	RoomKinds.Kind.VOID: 20.0, 
 }
@@ -59,6 +61,9 @@ func _register_room(room: Room, entry_door: Door = null) -> void:
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
 	
+func _get_room_fatal() -> Room: 
+	return fatal_rooms.pick_random().instantiate()
+	
 func _roll_kind(allow_deadly := true) -> RoomKinds.Kind: 
 	var kinds: Array[RoomKinds.Kind] = []
 	var weights: Array[float] = []
@@ -82,6 +87,8 @@ func _spawn_room_at(door_a: Door) -> Room:
 			room = _get_room_safe()
 		RoomKinds.Kind.VOID:
 			room = void_room.instantiate()
+		RoomKinds.Kind.FATAL: 
+			room = _get_room_fatal()
 		_: 
 			room = _get_room_safe()
 	
@@ -178,7 +185,7 @@ func _on_door_reroll(door: Door, room: Room) -> void:
 	for d: Door in room.get_doors(): 
 		doors_in_room.append(d)
 	var force_safe_door = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
-	door.set_kind(force_safe_door)
+	door.set_kind(_roll_kind(force_safe_door))
 	
 func _set_alarm(on: bool) -> void: 
 	current_room.set_alarm(on)
