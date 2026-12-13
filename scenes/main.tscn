@@ -13,6 +13,7 @@
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
+background_color = Color(0, 0, 0.05882353, 1)
 
 [node name="Main" type="Node3D" unique_id=25715714]
 script = ExtResource("1_0wfyh")

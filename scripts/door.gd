@@ -74,8 +74,7 @@ func close() -> void:
 	if not is_open: 
 		return
 	is_open = false
-	_kill_color_tween()
-	decoration.albedo_color = _color_for(RoomKinds.Kind.VOID)
+	_kill_color_tween(RoomKinds.Kind.VOID)
 	
 	if _warning: 
 		_warning = false
@@ -115,7 +114,7 @@ func _color_for(k) -> Color:
 		RoomKinds.Kind.FATAL: 
 			new_color = Color.CRIMSON
 		RoomKinds.Kind.VOID:
-			new_color = Color.DARK_SLATE_GRAY
+			new_color = Color.SLATE_GRAY
 		RoomKinds.Kind.HOUSE: 
 			new_color = Color.BEIGE
 		RoomKinds.Kind.CUBE: 
@@ -130,6 +129,7 @@ func _color_for(k) -> Color:
 func _finish_close() -> void: 
 	collision.disabled = false
 	partner = null # the old parnter room is gone
+	set_kind(RoomKinds.Kind.VOID, RoomKinds.Kind.VOID, false)
 	closed.emit()
 
 func _on_stay_open_expired() -> void: 
@@ -173,10 +173,10 @@ func _new_color_tween() -> void:
 		_color_tween.kill()
 	_color_tween = create_tween()
 	
-func _kill_color_tween() -> void: 
+func _kill_color_tween(look: RoomKinds.Kind = look_kind) -> void: 
 	if _color_tween: 
 		_color_tween.kill()
-	decoration.albedo_color = _color_for(look_kind)
+	decoration.albedo_color = _color_for(look)
 	
 # Make new movement tween, make sure previous tween is gone
 func _new_mov_tween() -> void: 
