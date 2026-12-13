@@ -3,6 +3,8 @@ extends Node3D
 @export var safe_rooms: Array[PackedScene]
 @export var void_room: PackedScene
 @export var fatal_rooms: Array[PackedScene]
+@export var missing_room: PackedScene
+
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
@@ -92,7 +94,7 @@ func _spawn_room_at(door_a: Door) -> Room:
 		RoomKinds.Kind.FATAL: 
 			room = _get_room_fatal()
 		_: 
-			room = _get_room_safe()
+			room = missing_room.instantiate()
 	
 	room_holder.add_child(room)
 	

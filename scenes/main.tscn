@@ -7,7 +7,33 @@
 [ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="4_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://bx8ody88cdsk3" path="res://scenes/room_c.tscn" id="5_tefeu"]
 [ext_resource type="PackedScene" uid="uid://h2mwlbdhk6sn" path="res://scenes/room_void.tscn" id="6_o6xl0"]
-[ext_resource type="PackedScene" uid="uid://b35j4mobuduxy" path="res://scenes/room_fatal.tscn" id="7_tipki"]
+[ext_resource type="Script" uid="uid://blmauhy3br3f" path="res://scripts/room.gd" id="7_85g3d"]
+[ext_resource type="PackedScene" uid="uid://dsuav063urk32" path="res://scenes/door.tscn" id="8_choun"]
+[ext_resource type="PackedScene" uid="uid://t1j5xoqlgkfn" path="res://scenes/room_missing.tscn" id="9_choun"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1tnb"]
+albedo_color = Color(0.9019608, 0.9019608, 0.9019608, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xfmky"]
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u283e"]
+size = Vector3(10, 4, 10)
+
+[sub_resource type="PackedScene" id="PackedScene_ya4ey"]
+_bundled = {
+"conn_count": 0,
+"conns": PackedInt32Array(),
+"editable_instances": [],
+"id_paths": [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()],
+"names": PackedStringArray("Room", "Node3D", "script", "OmniLight3D", "OmniLight3D", "light_energy", "shadow_enabled", "omni_range", "omni_attenuation", "CSGBox3D", "CSGBox3D", "use_collision", "size", "material", "Interior", "CSGBox3D", "operation", "size", "material", "DoorSouth", "CSGBox3D", "transform", "operation", "size", "material", "DoorNorth", "CSGBox3D", "transform", "operation", "size", "material", "DoorEast", "CSGBox3D", "transform", "operation", "size", "material", "DoorWest", "CSGBox3D", "transform", "operation", "size", "material", "SpawnPoint", "Marker3D", "transform", "Doors", "Node3D", "DoorSouth", "transform", "DoorNorth", "transform", "DoorEast", "transform", "DoorWest", "transform", "Bounds", "Area3D", "CollisionShape3D", "CollisionShape3D", "shape"),
+"node_count": 16,
+"node_ids": PackedInt32Array(1566731268, 247897394, 284344114, 101073549, 189161390, 801812586, 959668063, 1896959141, 212955504, 817635810, 1030865849, 1568828902, 1771481901, 140326577, 393448415, 911832788),
+"node_paths": [NodePath("."), NodePath("."), NodePath("./CSGBox3D"), NodePath("./CSGBox3D"), NodePath("./CSGBox3D"), NodePath("./CSGBox3D"), NodePath("./CSGBox3D"), NodePath("."), NodePath("."), NodePath("./Doors"), NodePath("./Doors"), NodePath("./Doors"), NodePath("./Doors"), NodePath("."), NodePath("./Bounds")],
+"nodes": PackedInt32Array(-1, -1, 1, 0, -1, 1, 2, 0, 0, 1073741824, 0, 4, 3, -1, 4, 5, 1, 6, 2, 7, 3, 8, 4, 0, 1073741825, 0, 10, 9, -1, 3, 11, 5, 12, 6, 13, 7, 0, 1073741826, 0, 15, 14, -1, 3, 16, 8, 17, 9, 18, 10, 0, 1073741827, 0, 20, 19, -1, 4, 21, 11, 22, 12, 23, 13, 24, 14, 0, 1073741828, 0, 26, 25, -1, 4, 27, 15, 28, 16, 29, 17, 30, 18, 0, 1073741829, 0, 32, 31, -1, 4, 33, 19, 34, 20, 35, 21, 36, 22, 0, 1073741830, 0, 38, 37, -1, 4, 39, 23, 40, 24, 41, 25, 42, 26, 0, 1073741831, 0, 44, 43, -1, 1, 45, 27, 0, 1073741832, 0, 47, 46, -1, 0, 0, 1073741833, 0, 2147483647, 48, 28, 1, 49, 29, 0, 1073741834, 0, 2147483647, 50, 30, 1, 51, 31, 0, 1073741835, 0, 2147483647, 52, 32, 1, 53, 33, 0, 1073741836, 0, 2147483647, 54, 34, 1, 55, 35, 0, 1073741837, 0, 57, 56, -1, 0, 0, 1073741838, 0, 59, 58, -1, 1, 60, 36, 0),
+"variants": [ExtResource("7_85g3d"), 2.0, true, 15.0, 2.0, true, Vector3(10.8, 4.8, 10.8), SubResource("StandardMaterial3D_f1tnb"), 2, Vector3(10, 4, 10), SubResource("StandardMaterial3D_xfmky"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.25), 2, Vector3(3, 3, 0.5), SubResource("StandardMaterial3D_xfmky"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.25), 2, Vector3(3, 3, 0.5), SubResource("StandardMaterial3D_xfmky"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 0), 2, Vector3(0.5, 3, 3), SubResource("StandardMaterial3D_xfmky"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0, 0), 2, Vector3(0.5, 3, 3), SubResource("StandardMaterial3D_xfmky"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0), ExtResource("8_choun"), Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6), ExtResource("8_choun"), Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -5.6), ExtResource("8_choun"), Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.6, 0, 0), ExtResource("8_choun"), Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -5.6, 0, 0), SubResource("BoxShape3D_u283e")],
+"version": 3
+}
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
@@ -16,7 +42,8 @@ background_mode = 1
 script = ExtResource("1_0wfyh")
 safe_rooms = Array[PackedScene]([ExtResource("4_tbgi4"), ExtResource("2_jyhfs"), ExtResource("3_tbgi4"), ExtResource("5_tefeu")])
 void_room = ExtResource("6_o6xl0")
-fatal_rooms = Array[PackedScene]([ExtResource("7_tipki")])
+fatal_rooms = Array[PackedScene]([SubResource("PackedScene_ya4ey")])
+missing_room = ExtResource("9_choun")
 
 [node name="RoomHolder" type="Node3D" parent="." unique_id=401133457]
 

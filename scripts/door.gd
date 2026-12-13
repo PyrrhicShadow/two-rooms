@@ -19,7 +19,6 @@ var partner: Door
 var kind: RoomKinds.Kind = RoomKinds.Kind.SAFE
 var _tween: Tween 
 var _warning := false
-var _debug_counter := 0.0
 var decoration: StandardMaterial3D
 
 @onready var slider: Node3D = $Slider
@@ -32,14 +31,6 @@ func _ready() -> void:
 	doorway.body_exited.connect(_player_left_doorway)
 	decoration = StandardMaterial3D.new()
 	reroll_timer.timeout.connect(_reroll_ready)
-
-func _process(delta: float) -> void:
-	if is_open:
-		if _debug_counter > 2: 
-			print("Player in doorway: ", _player_in_doorway(), ", ", name)
-			_debug_counter = 0.0
-		else: 
-			_debug_counter += delta
 
 func interact() -> void: 
 	print("Door interacted")
@@ -106,7 +97,7 @@ func set_kind(k: RoomKinds.Kind) -> void:
 		RoomKinds.Kind.HOUSE: 
 			decoration.albedo_color = Color.BEIGE
 		_: 
-			decoration.albedo_color = Color.LIGHT_GRAY
+			decoration.albedo_color = Color.MAGENTA
 	
 	door_body.material_override = decoration
 
