@@ -90,10 +90,16 @@ func set_kind(k: RoomKinds.Kind) -> void:
 	kind = k 
 	
 	match k: 
-		RoomKinds.Kind.VOID:
-			decoration.albedo_color = Color.DARK_SLATE_GRAY
+		RoomKinds.Kind.SAFE: 
+			decoration.albedo_color = Color.LIGHT_GRAY
+		RoomKinds.Kind.STORY: 
+			decoration.albedo_color = Color.SKY_BLUE
+		RoomKinds.Kind.HAZARD: 
+			decoration.albedo_color = Color.GREEN_YELLOW
 		RoomKinds.Kind.FATAL: 
 			decoration.albedo_color = Color.CRIMSON
+		RoomKinds.Kind.VOID:
+			decoration.albedo_color = Color.DARK_SLATE_GRAY
 		RoomKinds.Kind.HOUSE: 
 			decoration.albedo_color = Color.BEIGE
 		_: 

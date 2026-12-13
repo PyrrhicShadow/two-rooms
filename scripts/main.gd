@@ -16,7 +16,7 @@ var _fade_speed := 2.0
 var _rng := RandomNumberGenerator.new()
 
 # Room weights & pity 
-var pity_normal := 0 
+var pity_safe := 0 
 var pity_hazard := 0
 var pity_fatal := 0
 var pity_story := 0
@@ -63,7 +63,13 @@ func _register_room(room: Room, entry_door: Door = null) -> void:
 
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
-	
+
+func _get_room_story() -> Room: 
+	return missing_room.instantiate()
+
+func _get_room_hazard() -> Room: 
+	return missing_room.instantiate()
+
 func _get_room_fatal() -> Room: 
 	return fatal_rooms.pick_random().instantiate()
 	
@@ -89,10 +95,14 @@ func _spawn_room_at(door_a: Door) -> Room:
 	match door_a.kind: 
 		RoomKinds.Kind.SAFE: 
 			room = _get_room_safe()
-		RoomKinds.Kind.VOID:
-			room = void_room.instantiate()
+		RoomKinds.Kind.HAZARD: 
+			room = _get_room_hazard()
+		RoomKinds.Kind.STORY: 
+			room = _get_room_story()
 		RoomKinds.Kind.FATAL: 
 			room = _get_room_fatal()
+		RoomKinds.Kind.VOID:
+			room = void_room.instantiate()
 		_: 
 			room = missing_room.instantiate()
 	
