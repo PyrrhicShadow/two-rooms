@@ -7,6 +7,7 @@ extends CharacterBody3D
 @onready var look_dir: RayCast3D = $Head/Camera3D/RayCast3D
 
 var controls_enabled := true
+var speed_multiplier := 1.0
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
@@ -53,8 +54,8 @@ func _physics_process(delta: float) -> void:
 		
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	if direction:
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
+		velocity.x = direction.x * SPEED * speed_multiplier
+		velocity.z = direction.z * SPEED * speed_multiplier
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		velocity.z = move_toward(velocity.z, 0, SPEED)
@@ -63,6 +64,9 @@ func _physics_process(delta: float) -> void:
 
 func set_controls_enabled(on: bool) -> void: 
 	controls_enabled = on
+
+func set_speed_multiplier(mult: float) -> void: 
+	speed_multiplier = mult
 
 func freeze_player_body() -> void: 
 	velocity = Vector3.ZERO

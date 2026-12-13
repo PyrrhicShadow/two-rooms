@@ -130,9 +130,10 @@ func _spawn_room_at(door_a: Door) -> Room:
 func _on_player_entered_room(room: Room) -> void: 
 	print("Entering ", RoomKinds.Kind.find_key(room.kind))
 	
-	# TODO: apply placeholder movement-speed hazard to player
-	if room.kind == RoomKinds.Kind.HAZARD: 
-		pass
+	# Apply placeholder movement-speed hazard to player
+	# TODO: create multiple unique hazard types and apply based on rolled hazard room
+	player.set_speed_multiplier(0.5 if room.kind == RoomKinds.Kind.HAZARD else 1.0)
+	
 	# Kill the player upon entering a fatal room 
 	if room.kind == RoomKinds.Kind.FATAL: 
 		kill_player()
@@ -172,6 +173,7 @@ func respawn() -> void:
 	room_holder.add_child(new_room) 
 	
 	# Spawn Player at Room's Spawn Point
+	player.set_speed_multiplier(1.0)
 	player.freeze_player_body()
 	player.global_position = new_room.get_node("SpawnPoint").global_position
 	
@@ -208,8 +210,8 @@ func _on_door_reroll(door: Door) -> void:
 	var doors_in_room: Array[Door] = []
 	for d: Door in current_room.get_doors(): 
 		doors_in_room.append(d)
-	var force_safe_door = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
-	door.set_kind(_roll_kind(force_safe_door), true)
+	var allow_deadly = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
+	door.set_kind(_roll_kind(allow_deadly), true)
 	
 func _set_alarm(on: bool) -> void: 
 	current_room.set_alarm(on)
