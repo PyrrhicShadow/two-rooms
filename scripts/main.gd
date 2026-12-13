@@ -204,7 +204,7 @@ func _on_door_reroll(door: Door) -> void:
 	for d: Door in current_room.get_doors(): 
 		doors_in_room.append(d)
 	var force_safe_door = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
-	door.set_kind(_roll_kind(force_safe_door))
+	door.set_kind(_roll_kind(force_safe_door), true)
 	
 func _set_alarm(on: bool) -> void: 
 	current_room.set_alarm(on)
