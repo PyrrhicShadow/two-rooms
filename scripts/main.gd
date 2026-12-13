@@ -41,11 +41,12 @@ func _register_room(room: Room, entry_door: Door = null) -> void:
 	for door in room.get_doors(): 
 		# entry_door type already set by the previous door
 		if door != entry_door: 
-			var force_safe_door := false
+			var allow_deadly_doors := true
 			# Make sure at least 1 safe door spawns
 			if deadly_door_count >= room.doors_root.get_child_count() -1:
-				force_safe_door = true
-			door.set_kind(_roll_kind(force_safe_door))
+				print("Force spawn safe door")
+				allow_deadly_doors = false
+			door.set_kind(_roll_kind(allow_deadly_doors))
 			# Keep count of how many deady door types already assigned
 			if RoomKinds.is_deadly(door.kind): 
 				deadly_door_count += 1
@@ -65,6 +66,7 @@ func _get_room_fatal() -> Room:
 	return fatal_rooms.pick_random().instantiate()
 	
 func _roll_kind(allow_deadly := true) -> RoomKinds.Kind: 
+	print("Deadly doors included: ", allow_deadly)
 	var kinds: Array[RoomKinds.Kind] = []
 	var weights: Array[float] = []
 	
