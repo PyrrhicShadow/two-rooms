@@ -19,6 +19,7 @@ signal reroll_ready(door: Door)
 var is_open := false
 var partner: Door 
 var kind: RoomKinds.Kind = RoomKinds.Kind.SAFE
+var look_kind: RoomKinds.Kind = RoomKinds.Kind.SAFE
 var _mov_tween: Tween 
 var _color_tween: Tween
 var _warning := false
@@ -92,12 +93,13 @@ func close() -> void:
 	if is_instance_valid(partner): 
 		partner.close()
 
-func set_kind(k: RoomKinds.Kind, reroll := false) -> void: 
+func set_kind(k: RoomKinds.Kind, look: RoomKinds.Kind, reroll := false) -> void: 
 	kind = k 
+	look_kind = look
 	
 	if reroll: 
 		_new_color_tween()
-		_color_tween.tween_property(decoration, "albedo_color", _color_for(kind), reroll_fade_time)
+		_color_tween.tween_property(decoration, "albedo_color", _color_for(look_kind), reroll_fade_time)
 	else: 
 		_kill_color_tween()
 
@@ -174,7 +176,7 @@ func _new_color_tween() -> void:
 func _kill_color_tween() -> void: 
 	if _color_tween: 
 		_color_tween.kill()
-	decoration.albedo_color = _color_for(kind)
+	decoration.albedo_color = _color_for(look_kind)
 	
 # Make new movement tween, make sure previous tween is gone
 func _new_mov_tween() -> void: 

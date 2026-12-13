@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="1_heed4"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85g3d"]
+albedo_color = Color(0.26666668, 0.8980392, 0.25490198, 1)
 
 [node name="Room" unique_id=1566731268 instance=ExtResource("1_heed4")]
 kind = 3

@@ -40,16 +40,19 @@ func _process(delta: float) -> void:
 func _register_room(room: Room, entry_door: Door = null) -> void: 
 	room.player_entered.connect(_on_player_entered_room)
 	
+	var allow_deadly_doors := true
+	var destination := RoomKinds.Kind.SAFE
 	var deadly_door_count := 0
 	for door in room.get_doors(): 
 		# entry_door type already set by the previous door
 		if door != entry_door: 
-			var allow_deadly_doors := true
+			allow_deadly_doors = true
 			# Make sure at least 1 safe door spawns
 			if deadly_door_count >= room.doors_root.get_child_count() -1:
 				print("Force spawn safe door")
 				allow_deadly_doors = false
-			door.set_kind(_roll_kind(allow_deadly_doors))
+			destination = _roll_kind(allow_deadly_doors) 
+			door.set_kind(destination, RoomKinds.door_look(destination, room.kind))
 			# Keep count of how many deady door types already assigned
 			if RoomKinds.is_deadly(door.kind): 
 				deadly_door_count += 1
@@ -121,7 +124,7 @@ func _spawn_room_at(door_a: Door) -> Room:
 	door_a.partner = door_b
 	door_b.partner = door_a
 	# mirrored door decorations
-	door_b.set_kind(door_a.kind)
+	door_b.set_kind(door_a.kind, door_a.look_kind)
 	# Assign new door types
 	_register_room(room, door_b) 
 	
@@ -211,7 +214,8 @@ func _on_door_reroll(door: Door) -> void:
 	for d: Door in current_room.get_doors(): 
 		doors_in_room.append(d)
 	var allow_deadly = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
-	door.set_kind(_roll_kind(allow_deadly), true)
+	var destination: RoomKinds.Kind = _roll_kind(allow_deadly)
+	door.set_kind(destination, RoomKinds.door_look(destination, current_room.kind), true)
 	
 func _set_alarm(on: bool) -> void: 
 	current_room.set_alarm(on)
