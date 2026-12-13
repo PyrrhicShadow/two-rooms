@@ -10,6 +10,8 @@ extends Node3D
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
 
+const DOOR_GAP := .6
+
 var is_transitioning := false 
 var current_room: Room 
 var neighbor_room: Room 
@@ -115,10 +117,11 @@ func _spawn_room_at(door_a: Door) -> Room:
 	# Pick connecting door 
 	var door_b: Door = room.get_doors().pick_random()
 	
-	# Place new room so door_b coincides with door_a, facing the opposite way
+	# Place new room so door_b lines up with door_a, facing the opposite way
+	var gap := Transform3D(Basis.IDENTITY, Vector3(0, 0, DOOR_GAP))
 	var b_local := room.global_transform.affine_inverse() * door_b.global_transform
 	var flip := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
-	room.global_transform = door_a.global_transform * flip * b_local.affine_inverse()
+	room.global_transform = door_a.global_transform * gap * flip * b_local.affine_inverse()
 	
 	# Assign door pairs & colliders
 	door_a.partner = door_b

@@ -8,7 +8,7 @@ signal warning_ended
 signal grace_expired
 signal reroll_ready(door: Door)
 
-@export var slide_distance := 5.5
+@export var slide_distance := 2.5
 @export var move_time := 0.5
 @export var stay_open_time := 3.0
 @export var grace_time := 5.0
@@ -25,16 +25,19 @@ var _color_tween: Tween
 var _warning := false
 var decoration: StandardMaterial3D
 
-@onready var slider: Node3D = $Slider
+@onready var slider_left: Node3D = $SliderLeft
+@onready var slider_right: Node3D = $SliderRight
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var doorway: Area3D = $Doorway
-@onready var door_body: GeometryInstance3D = $Slider/CSGBox3D
+@onready var door_left: GeometryInstance3D = $SliderLeft/DoorLeft
+@onready var door_right: GeometryInstance3D = $SliderRight/DoorRight
 @onready var reroll_timer: Timer = $RerollTimer
 
 func _ready() -> void: 
 	doorway.body_exited.connect(_player_left_doorway)
 	decoration = StandardMaterial3D.new()
-	door_body.material_override = decoration
+	door_left.material_override = decoration
+	door_right.material_override = decoration
 	reroll_timer.timeout.connect(_reroll_ready)
 
 func interact() -> void: 
@@ -57,12 +60,13 @@ func open(is_leader := true) -> void:
 	
 	# Open the door
 	_new_mov_tween() 
-	_mov_tween.tween_property(slider, "position:x", slide_distance, move_time) 
+	_mov_tween.tween_property(slider_left, "position:x", -slide_distance, move_time) 
+	_mov_tween.parallel().tween_property(slider_right, "position:x", slide_distance, move_time)
+	_mov_tween.tween_interval(stay_open_time)
 	
 	# Lead door should determine if doorway is occupied & both doors stay open
 	if is_leader: 
 		print("Leader door detected: ", name)
-		_mov_tween.tween_interval(stay_open_time)
 		_mov_tween.tween_callback(_on_stay_open_expired)
 		# Time to close the door
 		_mov_tween.tween_callback(close)
@@ -74,7 +78,6 @@ func close() -> void:
 	if not is_open: 
 		return
 	is_open = false
-	_kill_color_tween(RoomKinds.Kind.VOID)
 	
 	if _warning: 
 		_warning = false
@@ -84,9 +87,12 @@ func close() -> void:
 	print("Door close")
 	_new_mov_tween()
 	reroll_timer.start(void_cooldown)
-	_mov_tween.tween_property(slider, "position:x", 0.0, move_time)
+	_mov_tween.tween_property(slider_left, "position:x", 0.0, move_time)
+	_mov_tween.parallel().tween_property(slider_right, "position:x", 0.0, move_time)
 	# Re-enable door collision
 	_mov_tween.tween_callback(_finish_close)
+	_new_color_tween()
+	_color_tween.tween_property(decoration, "albedo_color", _color_for(kind), reroll_fade_time/2)
 	
 	# Doors should close in pairs
 	if is_instance_valid(partner): 
@@ -129,7 +135,7 @@ func _color_for(k) -> Color:
 func _finish_close() -> void: 
 	collision.disabled = false
 	partner = null # the old parnter room is gone
-	set_kind(RoomKinds.Kind.VOID, RoomKinds.Kind.VOID, false)
+	set_kind(RoomKinds.Kind.VOID, RoomKinds.Kind.VOID, true)
 	closed.emit()
 
 func _on_stay_open_expired() -> void: 
