@@ -6,11 +6,13 @@ signal closed
 signal warning_started
 signal warning_ended
 signal grace_expired
+signal reroll_ready(door: Door)
 
 @export var slide_distance := 3.5
 @export var move_time := 0.5
 @export var stay_open_time := 3.0
 @export var grace_time := 5.0
+@export var void_cooldown := 2.0
 
 var is_open := false
 var partner: Door 
@@ -18,14 +20,18 @@ var kind: RoomKinds.Kind = RoomKinds.Kind.SAFE
 var _tween: Tween 
 var _warning := false
 var _debug_counter := 0.0
+var decoration: StandardMaterial3D
 
 @onready var slider: Node3D = $Slider
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var doorway: Area3D = $Doorway
 @onready var door_body: CSGShape3D = $Slider/CSGBox3D
+@onready var reroll_timer: Timer = $RerollTimer
 
 func _ready() -> void: 
 	doorway.body_exited.connect(_player_left_doorway)
+	decoration = StandardMaterial3D.new()
+	reroll_timer.timeout.connect(_reroll_ready)
 
 func _process(delta: float) -> void:
 	if is_open:
@@ -46,6 +52,8 @@ func open(is_leader := true) -> void:
 		return 	 
 	is_open = true
 	print("Door open")
+	# Stop reroll timer if player opens the door while it's rerolling
+	reroll_timer.stop()
 	
 	# Collision to be disabled next frame
 	collision.set_deferred("disabled", true)
@@ -53,8 +61,6 @@ func open(is_leader := true) -> void:
 	# Open the door
 	_new_tween() 
 	_tween.tween_property(slider, "position:x", slide_distance, move_time) 
-	# Keep door open for set time
-	_tween.tween_interval(stay_open_time)
 	
 	# Lead door should determine if doorway is occupied & both doors stay open
 	if is_leader: 
@@ -71,6 +77,7 @@ func close() -> void:
 	if not is_open: 
 		return
 	is_open = false
+	set_kind(RoomKinds.Kind.VOID)
 	
 	if _warning: 
 		_warning = false
@@ -79,6 +86,7 @@ func close() -> void:
 	# Close the door
 	print("Door close")
 	_new_tween()
+	reroll_timer.start(void_cooldown)
 	_tween.tween_property(slider, "position:x", 0.0, move_time)
 	# Re-enable door collision
 	_tween.tween_callback(_finish_close)
@@ -90,7 +98,6 @@ func close() -> void:
 func set_kind(k: RoomKinds.Kind) -> void: 
 	kind = k 
 	
-	var decoration: StandardMaterial3D = StandardMaterial3D.new()
 	match k: 
 		RoomKinds.Kind.VOID:
 			decoration.albedo_color = Color.DARK_SLATE_GRAY
@@ -105,7 +112,8 @@ func set_kind(k: RoomKinds.Kind) -> void:
 
 # Re-enable door collision
 func _finish_close() -> void: 
-	collision.disabled = false 
+	collision.disabled = false
+	partner = null # the old parnter room is gone
 	closed.emit()
 
 func _on_stay_open_expired() -> void: 
@@ -140,7 +148,9 @@ func _player_left_doorway(body: Node3D) -> void:
 	if body is CharacterBody3D and _warning: 
 		close()
 		
-
+func _reroll_ready() -> void: 
+	reroll_ready.emit(self)
+	
 # Make new tween, make sure previous tween is gone
 func _new_tween() -> void: 
 	if _tween: 

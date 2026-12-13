@@ -27,3 +27,5 @@ material = SubResource("StandardMaterial3D_3vyb7")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Doorway" unique_id=1427551788]
 shape = SubResource("BoxShape3D_hpvv5")
+
+[node name="RerollTimer" type="Timer" parent="." unique_id=1005089985]

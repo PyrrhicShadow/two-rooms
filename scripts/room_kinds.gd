@@ -7,3 +7,6 @@ class_name RoomKinds
 # HOUSE: ending room entered through House door
 # CUBE: ending room with projection cube inside
 enum Kind { SAFE, VOID, FATAL, HAZARD, STORY, HOUSE, CUBE }
+
+static func is_deadly(k: Kind) -> bool: 
+	return k == Kind.VOID or k == Kind.FATAL

@@ -17,8 +17,12 @@ var _rng := RandomNumberGenerator.new()
 var pity_normal := 0 
 var pity_hazard := 0
 var pity_story := 0
-var weight_safe := 80.0
-var weight_void := 20.0
+var kind_weights := {
+	RoomKinds.Kind.SAFE: 60, 
+	RoomKinds.Kind.HAZARD: 15.0, 
+	RoomKinds.Kind.STORY: 5.0, 
+	RoomKinds.Kind.VOID: 20.0, 
+}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -28,31 +32,47 @@ func _process(delta: float) -> void:
 	if player.global_position.y < -20.0: 
 		kill_player()
 
-func _register_room(room: Room) -> void: 
+func _register_room(room: Room, entry_door: Door = null) -> void: 
 	room.player_entered.connect(_on_player_entered_room)
+	
+	var deadly_door_count := 0
 	for door in room.get_doors(): 
-		door.set_kind(_get_room_weighted())
+		# entry_door type already set by the previous door
+		if door != entry_door: 
+			var force_safe_door := false
+			# Make sure at least 1 safe door spawns
+			if deadly_door_count >= room.doors_root.get_child_count() -1:
+				force_safe_door = true
+			door.set_kind(_roll_kind(force_safe_door))
+			# Keep count of how many deady door types already assigned
+			if RoomKinds.is_deadly(door.kind): 
+				deadly_door_count += 1
+		
+		# Wire up doors after assignment
 		door.used.connect(_on_door_used)
 		door.closed.connect(_on_door_closed)
 		door.warning_started.connect(_set_alarm.bind(true))
 		door.warning_ended.connect(_set_alarm.bind(false))
 		door.grace_expired.connect(kill_player)
+		door.reroll_ready.connect(_on_door_reroll.bind(room))
 
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
 	
-func _get_room_weighted() -> RoomKinds.Kind: 
-	# TODO: implement other room types 
-	# determine probability of encountering each type 
-	# Create RoomEntry Resource subclass with scene, kind, & weight
+func _roll_kind(allow_deadly := true) -> RoomKinds.Kind: 
+	var kinds: Array[RoomKinds.Kind] = []
+	var weights: Array[float] = []
 	
-	# Roll for a room type
-	var idx := _rng.rand_weighted(PackedFloat32Array([weight_safe, weight_void]))
-	
-	if idx == 1:
-		return RoomKinds.Kind.VOID
+	# Build allowed door type & weight arrays in parallel
+	for k: RoomKinds.Kind in kind_weights.keys(): 
+		var w: float = kind_weights[k]
+		# If allow_deadly is true, add all door types; otherwise, only add non-deadly door types
+		if allow_deadly or not RoomKinds.is_deadly(k): 
+			kinds.append(k)
+			weights.append(w)
 
-	return RoomKinds.Kind.SAFE
+	# Roll for an allowed room type
+	return kinds[_rng.rand_weighted(weights)]
 
 func _spawn_room_at(door_a: Door) -> Room: 
 	# Pick new room
@@ -78,9 +98,10 @@ func _spawn_room_at(door_a: Door) -> Room:
 	# Assign door pairs & colliders
 	door_a.partner = door_b
 	door_b.partner = door_a
-	_register_room(room) 
 	# mirrored door decorations
-	door_b.set_kind(door_a.kind) 
+	door_b.set_kind(door_a.kind)
+	# Assign new door types
+	_register_room(room, door_b) 
 	
 	return room
 	
@@ -90,6 +111,11 @@ func _on_player_entered_room(room: Room) -> void:
 		
 	neighbor_room = current_room # the room player just left becomes the one behind them 
 	current_room = room 
+
+func kill_player() -> void: 
+	# TODO: add additional death effects
+	print("Player died! Respawning...")
+	respawn()
 
 # Respawns player to the center of a safe room
 func respawn() -> void: 
@@ -146,11 +172,15 @@ func _on_door_closed() -> void:
 	neighbor_room.queue_free()
 	neighbor_room = null
 
+func _on_door_reroll(door: Door, room: Room) -> void:
+	print("Room move complete... connecting new door to ", door.name)
+	var doors_in_room: Array[Door] = []
+	for d: Door in room.get_doors(): 
+		doors_in_room.append(d)
+	var force_safe_door = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
+	door.set_kind(force_safe_door)
+	
 func _set_alarm(on: bool) -> void: 
 	current_room.set_alarm(on)
-	neighbor_room.set_alarm(on)
-
-func kill_player() -> void: 
-	# TODO: add additional death effects
-	print("Player died! Respawning...")
-	respawn()
+	if neighbor_room: 
+		neighbor_room.set_alarm(on)

@@ -32,5 +32,5 @@ func get_doors() -> Array[Door]:
 	for d in doors_root.get_children(): 
 		if d is Door: 
 			result.append(d)
-			
+
 	return result
