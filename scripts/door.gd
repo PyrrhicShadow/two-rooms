@@ -92,7 +92,7 @@ func close() -> void:
 	# Re-enable door collision
 	_mov_tween.tween_callback(_finish_close)
 	_new_color_tween()
-	_color_tween.tween_property(decoration, "albedo_color", _color_for(kind), reroll_fade_time/2)
+	_color_tween.tween_property(decoration, "albedo_color", _color_for(kind), (reroll_fade_time/3))
 	
 	# Doors should close in pairs
 	if is_instance_valid(partner): 

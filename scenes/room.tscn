@@ -35,25 +35,25 @@ material = SubResource("StandardMaterial3D_jyhfs")
 [node name="DoorSouth" type="CSGBox3D" parent="CSGBox3D" unique_id=189161390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.75)
 operation = 2
-size = Vector3(4, 4, 0.5)
+size = Vector3(4, 4, 4)
 material = SubResource("StandardMaterial3D_jxe34")
 
 [node name="DoorNorth" type="CSGBox3D" parent="CSGBox3D" unique_id=801812586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.75)
 operation = 2
-size = Vector3(4, 4, 0.5)
+size = Vector3(4, 4, 4)
 material = SubResource("StandardMaterial3D_jxe34")
 
 [node name="DoorEast" type="CSGBox3D" parent="CSGBox3D" unique_id=959668063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 0, 0)
 operation = 2
-size = Vector3(0.5, 4, 4)
+size = Vector3(4, 4, 4)
 material = SubResource("StandardMaterial3D_jxe34")
 
 [node name="DoorWest" type="CSGBox3D" parent="CSGBox3D" unique_id=1896959141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 0, 0)
 operation = 2
-size = Vector3(0.5, 4, 4)
+size = Vector3(4, 4, 4)
 material = SubResource("StandardMaterial3D_jxe34")
 
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=212955504]

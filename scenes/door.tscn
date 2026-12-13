@@ -3,17 +3,17 @@
 [ext_resource type="Script" uid="uid://beqho023j0mqp" path="res://scripts/door.gd" id="1_hpvv5"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g2els"]
-size = Vector3(5, 5, 0.2)
+size = Vector3(4, 4, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hpvv5"]
 albedo_color = Color(1, 0, 1, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hpvv5"]
 material = SubResource("StandardMaterial3D_hpvv5")
-size = Vector3(2.5, 5, 0.2)
+size = Vector3(2, 4, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hpvv5"]
-size = Vector3(4, 4, 0.6)
+size = Vector3(4, 4, 0.2)
 
 [node name="Door" type="StaticBody3D" unique_id=1568828902]
 script = ExtResource("1_hpvv5")
@@ -24,13 +24,13 @@ shape = SubResource("BoxShape3D_g2els")
 [node name="SliderLeft" type="Node3D" parent="." unique_id=1376827972]
 
 [node name="DoorLeft" type="MeshInstance3D" parent="SliderLeft" unique_id=1091251461]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
 mesh = SubResource("BoxMesh_hpvv5")
 
 [node name="SliderRight" type="Node3D" parent="." unique_id=887331238]
 
 [node name="DoorRight" type="MeshInstance3D" parent="SliderRight" unique_id=2123995788]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
 mesh = SubResource("BoxMesh_hpvv5")
 
 [node name="Doorway" type="Area3D" parent="." unique_id=1027561842]
