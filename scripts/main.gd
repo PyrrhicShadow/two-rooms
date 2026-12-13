@@ -56,7 +56,7 @@ func _register_room(room: Room, entry_door: Door = null) -> void:
 		door.warning_started.connect(_set_alarm.bind(true))
 		door.warning_ended.connect(_set_alarm.bind(false))
 		door.grace_expired.connect(kill_player)
-		door.reroll_ready.connect(_on_door_reroll.bind(room))
+		door.reroll_ready.connect(_on_door_reroll)
 
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
@@ -118,6 +118,10 @@ func _on_player_entered_room(room: Room) -> void:
 		
 	neighbor_room = current_room # the room player just left becomes the one behind them 
 	current_room = room 
+	
+	# Kill the player upon entering a fatal room 
+	if room.kind == RoomKinds.Kind.FATAL: 
+		kill_player()
 
 func kill_player() -> void: 
 	# TODO: add additional death effects
@@ -179,10 +183,10 @@ func _on_door_closed() -> void:
 	neighbor_room.queue_free()
 	neighbor_room = null
 
-func _on_door_reroll(door: Door, room: Room) -> void:
+func _on_door_reroll(door: Door) -> void:
 	print("Room move complete... connecting new door to ", door.name)
 	var doors_in_room: Array[Door] = []
-	for d: Door in room.get_doors(): 
+	for d: Door in current_room.get_doors(): 
 		doors_in_room.append(d)
 	var force_safe_door = doors_in_room.any(func(d: Door) -> bool: return not RoomKinds.is_deadly(d.kind))
 	door.set_kind(_roll_kind(force_safe_door))

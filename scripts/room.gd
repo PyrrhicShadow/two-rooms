@@ -7,6 +7,8 @@ signal player_entered(room: Room)
 @onready var bounds: Area3D = get_node_or_null("Bounds")
 @onready var room_light: Light3D = get_node_or_null("OmniLight3D")
 
+@export var kind := RoomKinds.Kind.SAFE
+
 var base_light_color: Color 
 
 # Called when the node enters the scene tree for the first time.

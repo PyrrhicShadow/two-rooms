@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 @export var look_sensitivity := 10
+
 @onready var head: Node3D = $Head
 @onready var flashlight: Light3D = $Head/Flashlight
 @onready var look_dir: RayCast3D = $Head/Camera3D/RayCast3D
