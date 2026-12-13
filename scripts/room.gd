@@ -17,6 +17,7 @@ func _ready() -> void:
 		bounds.body_entered.connect(_on_bounds_body_entered)
 	if room_light:
 		base_light_color = room_light.light_color
+	print(RoomKinds.Kind.find_key(kind), " room generated")
 	
 func _on_bounds_body_entered(body: Node3D) -> void: 
 	if body is CharacterBody3D: 

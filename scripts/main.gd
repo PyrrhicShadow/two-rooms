@@ -127,15 +127,16 @@ func _spawn_room_at(door_a: Door) -> Room:
 	return room
 	
 func _on_player_entered_room(room: Room) -> void: 
+	print("Entering ", RoomKinds.Kind.find_key(room.kind))
+	# Kill the player upon entering a fatal room 
+	if room.kind == RoomKinds.Kind.FATAL: 
+		kill_player()
+
 	if room == current_room: 
 		return 
 		
 	neighbor_room = current_room # the room player just left becomes the one behind them 
 	current_room = room 
-	
-	# Kill the player upon entering a fatal room 
-	if room.kind == RoomKinds.Kind.FATAL: 
-		kill_player()
 
 func kill_player() -> void: 
 	# TODO: add additional death effects
