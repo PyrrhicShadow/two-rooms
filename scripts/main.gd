@@ -4,6 +4,7 @@ extends Node3D
 @export var hazard_rooms: Array[PackedScene]
 @export var fatal_rooms: Array[PackedScene]
 @export var void_room: PackedScene
+@export var story_rooms: Array[PackedScene]
 @export var missing_room: PackedScene
 
 @onready var room_holder: Node3D = $RoomHolder
@@ -18,17 +19,11 @@ var neighbor_room: Room
 var _fade_speed := 2.0
 var _rng := RandomNumberGenerator.new()
 
-# Room weights & pity 
-var pity_safe := 0 
-var pity_hazard := 0
-var pity_fatal := 0
-var pity_story := 0
-var kind_weights := {
-	RoomKinds.Kind.SAFE: 50, 
-	RoomKinds.Kind.HAZARD: 15.0, 
-	RoomKinds.Kind.FATAL: 10.0,
-	RoomKinds.Kind.STORY: 5.0, 
-	RoomKinds.Kind.VOID: 20.0, 
+@export var pity_counters := {
+	RoomKinds.Kind.SAFE: 0, 
+	RoomKinds.Kind.HAZARD: 0,
+	RoomKinds.Kind.FATAL: 0,
+	RoomKinds.Kind.STORY: 0
 }
 
 # Called when the node enters the scene tree for the first time.
@@ -71,7 +66,7 @@ func _get_room_safe() -> Room:
 	return safe_rooms.pick_random().instantiate() 
 
 func _get_room_story() -> Room: 
-	return missing_room.instantiate()
+	return story_rooms.pick_random().instantiate()
 
 func _get_room_hazard() -> Room: 
 	return hazard_rooms.pick_random().instantiate()
@@ -85,15 +80,25 @@ func _roll_kind(allow_deadly := true) -> RoomKinds.Kind:
 	var weights: Array[float] = []
 	
 	# Build allowed door type & weight arrays in parallel
-	for k: RoomKinds.Kind in kind_weights.keys(): 
-		var w: float = kind_weights[k]
+	for k: RoomKinds.Kind in RoomKinds.BASE_WIEGHTS.keys(): 
+		var w: float = RoomKinds.BASE_WIEGHTS[k]
 		# If allow_deadly is true, add all door types; otherwise, only add non-deadly door types
 		if allow_deadly or not RoomKinds.is_deadly(k): 
 			kinds.append(k)
+			if _pity_hit(k): 
+				w *= RoomKinds.PITY_MULTIPLIERS[k]
 			weights.append(w)
 
 	# Roll for an allowed room type
-	return kinds[_rng.rand_weighted(weights)]
+	var rolled_kind = kinds[_rng.rand_weighted(weights)]
+	# If STORY pity is hit and room rolled SAFE, replace with STORY
+	if _pity_hit(RoomKinds.Kind.STORY) and rolled_kind == RoomKinds.Kind.SAFE: 
+		rolled_kind = RoomKinds.Kind.STORY
+	
+	return rolled_kind
+
+func _pity_hit(k: RoomKinds.Kind) -> bool: 
+	return RoomKinds.PITY_THRESHOLDS.has(k) and pity_counters[k] >= RoomKinds.PITY_THRESHOLDS[k]
 
 func _spawn_room_at(door_a: Door) -> Room: 
 	# Pick new room

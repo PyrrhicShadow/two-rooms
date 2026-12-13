@@ -121,10 +121,8 @@ func _color_for(k) -> Color:
 			new_color = Color.CRIMSON
 		RoomKinds.Kind.VOID:
 			new_color = Color.SLATE_GRAY
-		RoomKinds.Kind.HOUSE: 
+		RoomKinds.Kind.END: 
 			new_color = Color.BEIGE
-		RoomKinds.Kind.CUBE: 
-			new_color = Color.LIGHT_GRAY
 		_: 
 			new_color = Color.MAGENTA
 	
