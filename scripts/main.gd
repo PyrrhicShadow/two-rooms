@@ -1,8 +1,9 @@
 extends Node3D
 
 @export var safe_rooms: Array[PackedScene]
-@export var void_room: PackedScene
+@export var hazard_rooms: Array[PackedScene]
 @export var fatal_rooms: Array[PackedScene]
+@export var void_room: PackedScene
 @export var missing_room: PackedScene
 
 @onready var room_holder: Node3D = $RoomHolder
@@ -68,7 +69,7 @@ func _get_room_story() -> Room:
 	return missing_room.instantiate()
 
 func _get_room_hazard() -> Room: 
-	return missing_room.instantiate()
+	return hazard_rooms.pick_random().instantiate()
 
 func _get_room_fatal() -> Room: 
 	return fatal_rooms.pick_random().instantiate()
@@ -128,6 +129,10 @@ func _spawn_room_at(door_a: Door) -> Room:
 	
 func _on_player_entered_room(room: Room) -> void: 
 	print("Entering ", RoomKinds.Kind.find_key(room.kind))
+	
+	# TODO: apply placeholder movement-speed hazard to player
+	if room.kind == RoomKinds.Kind.HAZARD: 
+		pass
 	# Kill the player upon entering a fatal room 
 	if room.kind == RoomKinds.Kind.FATAL: 
 		kill_player()

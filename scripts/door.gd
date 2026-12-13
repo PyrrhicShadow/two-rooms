@@ -8,12 +8,12 @@ signal warning_ended
 signal grace_expired
 signal reroll_ready(door: Door)
 
-@export var slide_distance := 3.5
+@export var slide_distance := 5.5
 @export var move_time := 0.5
 @export var stay_open_time := 3.0
 @export var grace_time := 5.0
 @export var void_cooldown := 2.0
-@export var reroll_fade_time := 0.5
+@export var reroll_fade_time := 0.6
 @export var animate := true
 
 var is_open := false
@@ -73,6 +73,7 @@ func close() -> void:
 	if not is_open: 
 		return
 	is_open = false
+	_kill_color_tween()
 	decoration.albedo_color = _color_for(RoomKinds.Kind.VOID)
 	
 	if _warning: 
@@ -94,11 +95,11 @@ func close() -> void:
 func set_kind(k: RoomKinds.Kind, reroll := false) -> void: 
 	kind = k 
 	
-	_new_color_tween()
 	if reroll: 
+		_new_color_tween()
 		_color_tween.tween_property(decoration, "albedo_color", _color_for(kind), reroll_fade_time)
 	else: 
-		decoration.albedo_color = _color_for(kind)
+		_kill_color_tween()
 
 func _color_for(k) -> Color: 
 	var new_color: Color = decoration.albedo_color
@@ -173,7 +174,7 @@ func _new_color_tween() -> void:
 func _kill_color_tween() -> void: 
 	if _color_tween: 
 		_color_tween.kill()
-	door_body.material_override = decoration
+	decoration.albedo_color = _color_for(kind)
 	
 # Make new movement tween, make sure previous tween is gone
 func _new_mov_tween() -> void: 
