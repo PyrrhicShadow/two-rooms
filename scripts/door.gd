@@ -58,6 +58,10 @@ func open(is_leader := true) -> void:
 	# Collision to be disabled next frame
 	collision.set_deferred("disabled", true)
 	
+	# Play door opening sound only in leader door
+	if is_leader: 
+		print("Door used: ", name)
+	
 	# Open the door
 	_new_mov_tween() 
 	_mov_tween.tween_property(slider_left, "position:x", -slide_distance, move_time) 

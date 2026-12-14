@@ -270,8 +270,8 @@ func end_scene() -> void:
 
 	
 func _on_door_used(door: Door) -> void: 
-	print("Door used: ", door.name)
 	if neighbor_room != null: # one open doorway at a time
+		print("Cannot open", door.name, " at this time")
 		return 
 	
 	# Record FATAL door encounters at door open
