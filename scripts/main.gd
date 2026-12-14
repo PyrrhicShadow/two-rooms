@@ -9,9 +9,9 @@ extends Node3D
 @export var missing_room: PackedScene
 
 @onready var room_holder: Node3D = $RoomHolder
-@onready var player: CharacterBody3D = $Player
+@onready var player: Player = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
-@onready var reticle: Control = $CanvasLayer/Control
+@onready var reticle: Control = $CanvasLayer/Reticle
 
 const DOOR_GAP := 0.6
 
@@ -33,9 +33,8 @@ var _end_scene_length := 5.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	# apparently I have to initialize these in _ready() ?
-	for pity: RoomKinds.Kind in pity_counters: 
-		pity_counters[pity] = 0 
+	player.controls_changed.connect(reticle.set_visible)
+	player.interactable_changed.connect(reticle.set_highlighted)
 	respawn()
 	
 func _process(_delta: float) -> void:
@@ -262,6 +261,7 @@ func end_scene() -> void:
 	player.freeze_player_body()
 	player.body.disabled = true
 	player.game_complete = true
+	player.set_controls_enabled(false)
 	_new_end_tween()
 	_end_tween.tween_interval(_end_scene_length)
 	
@@ -299,7 +299,6 @@ func _on_door_closed() -> void:
 				current_room.encounter_counted = true
 
 func _on_door_reroll(door: Door) -> void:
-	print("Room move complete... connecting new door to ", door.name)
 	var doors_in_room: Array[Door] = []
 	for d: Door in current_room.get_doors(): 
 		doors_in_room.append(d)

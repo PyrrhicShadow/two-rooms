@@ -34,7 +34,8 @@ missing_room = ExtResource("9_choun")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=390991130]
 
-[node name="Control" type="Control" parent="CanvasLayer" unique_id=695616466]
+[node name="Reticle" type="Control" parent="CanvasLayer" unique_id=695616466]
+visible = false
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5

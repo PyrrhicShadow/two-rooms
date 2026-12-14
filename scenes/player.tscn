@@ -23,5 +23,5 @@ spot_attenuation = 2.0
 current = true
 fov = 80.0
 
-[node name="RayCast3D" type="RayCast3D" parent="Head/Camera3D" unique_id=1271639877]
+[node name="LookDir" type="RayCast3D" parent="Head/Camera3D" unique_id=1271639877]
 target_position = Vector3(0, 0, -3)

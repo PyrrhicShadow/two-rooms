@@ -1,5 +1,7 @@
+class_name Player
 extends CharacterBody3D
 
+signal controls_changed(on: bool)
 signal interactable_changed(on: bool)
 
 @export var look_sensitivity := 10
@@ -7,16 +9,20 @@ signal interactable_changed(on: bool)
 @onready var head: Node3D = $Head
 @onready var body: CollisionShape3D = $CollisionShape3D
 @onready var flashlight: Light3D = $Head/Flashlight
-@onready var look_dir: RayCast3D = $Head/Camera3D/RayCast3D
+@onready var look_dir: RayCast3D = $Head/Camera3D/LookDir
 
 var controls_enabled := true
 var speed_multiplier := 1.0
 var game_complete := false
+var _interactable_changed := false
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 
 func _process(delta: float) -> void: 
+	# Report look_dir target 
+	_update_look_target()
+	
 	# Do not process inputs if player controls disabled 
 	if not controls_enabled: 
 		return
@@ -70,9 +76,16 @@ func _physics_process(delta: float) -> void:
 
 func set_controls_enabled(on: bool) -> void: 
 	controls_enabled = on
+	controls_changed.emit(on)
 
 func set_speed_multiplier(mult: float) -> void: 
 	speed_multiplier = mult
 
 func freeze_player_body() -> void: 
 	velocity = Vector3.ZERO
+	
+func _update_look_target() -> void: 
+	var now: bool = look_dir.is_colliding() and look_dir.get_collider().has_method("interact")
+	if now != _interactable_changed: 
+		_interactable_changed = now
+		interactable_changed.emit(now)

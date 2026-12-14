@@ -50,7 +50,7 @@ func open(is_leader := true) -> void:
 	if is_open: 
 		return 	 
 	is_open = true
-	print("Door open")
+
 	# Stop reroll timer & _color_tween if player opens the door while it's rerolling
 	_kill_color_tween()
 	reroll_timer.stop()
@@ -74,7 +74,7 @@ func open(is_leader := true) -> void:
 		partner.open(false)
 		
 # Close door animation
-func close() -> void: 
+func close(is_leader := true) -> void: 
 	if not is_open: 
 		return
 	is_open = false
@@ -82,13 +82,17 @@ func close() -> void:
 	if _warning: 
 		_warning = false
 		warning_ended.emit()
+		
+	# Play door close noise only on one door of pair
+	if is_leader: 
+		print("Door close")
 	
 	# Close the door
-	print("Door close")
 	_new_mov_tween()
 	reroll_timer.start(void_cooldown)
 	_mov_tween.tween_property(slider_left, "position:x", 0.0, move_time)
 	_mov_tween.parallel().tween_property(slider_right, "position:x", 0.0, move_time)
+	
 	# Re-enable door collision
 	_mov_tween.tween_callback(_finish_close)
 	_new_color_tween()
@@ -96,7 +100,7 @@ func close() -> void:
 	
 	# Doors should close in pairs
 	if is_instance_valid(partner): 
-		partner.close()
+		partner.close(false)
 
 func set_kind(k: RoomKinds.Kind, look: RoomKinds.Kind, reroll := false) -> void: 
 	kind = k 
@@ -159,9 +163,7 @@ func _on_grace_expired() -> void:
 func _player_in_doorway() -> bool: 
 	for body in doorway.get_overlapping_bodies(): 
 		if body is CharacterBody3D: 
-			print("Player in doorway")
 			return true
-	print("Doorway clear")
 	return false
 	
 func _player_left_doorway(body: Node3D) -> void: 
