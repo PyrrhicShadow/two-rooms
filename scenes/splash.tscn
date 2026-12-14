@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bir71uqqgwowd"]
+
+[ext_resource type="Script" uid="uid://c3xlwehcx6bnf" path="res://scripts/splash.gd" id="1_86pdq"]
+
+[node name="Control" type="Control" unique_id=1691509313]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_86pdq")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1062194989]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.39215687, 0.5411765, 0.69803923, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=830889838]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=663019905]
+layout_mode = 2
+text = "Two Rooms"
+
+[node name="Button" type="Button" parent="VBoxContainer" unique_id=1422707873]
+layout_mode = 2
+text = "Start"

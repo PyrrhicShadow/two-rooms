@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://t1j5xoqlgkfn" path="res://scenes/room_missing.tscn" id="9_choun"]
 [ext_resource type="PackedScene" uid="uid://bbckpqboqvmj3" path="res://scenes/room_story.tscn" id="9_ya4ey"]
 [ext_resource type="PackedScene" uid="uid://ducmebyhcrlo8" path="res://scenes/room_end.tscn" id="10_eb6dy"]
+[ext_resource type="Script" uid="uid://dp24ivr3popyb" path="res://scripts/reticle.gd" id="13_trceg"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
@@ -32,6 +33,22 @@ missing_room = ExtResource("9_choun")
 [node name="Player" parent="." unique_id=908274121 instance=ExtResource("1_o5qli")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=390991130]
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=695616466]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_trceg")
 
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=1758748599]
 anchors_preset = 15

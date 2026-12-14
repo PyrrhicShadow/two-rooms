@@ -11,8 +11,9 @@ extends Node3D
 @onready var room_holder: Node3D = $RoomHolder
 @onready var player: CharacterBody3D = $Player
 @onready var color_rect: ColorRect = $CanvasLayer/ColorRect
+@onready var reticle: Control = $CanvasLayer/Control
 
-const DOOR_GAP := .6
+const DOOR_GAP := 0.6
 
 var is_transitioning := false 
 var current_room: Room 
@@ -37,8 +38,8 @@ func _ready() -> void:
 		pity_counters[pity] = 0 
 	respawn()
 	
-func _process(delta: float) -> void:
-	if player.global_position.y < -20.0 or player.global_position.y > 50.0: 
+func _process(_delta: float) -> void:
+	if player.global_position.y < -20.0: 
 		kill_player()
 
 func _register_room(room: Room, entry_door: Door = null) -> void: 
@@ -256,10 +257,6 @@ func respawn() -> void:
 	player.set_controls_enabled(true)
 	
 func end_scene() -> void: 
-	# Reset pity for new run
-	for pity: RoomKinds.Kind in pity_counters: 
-		pity_counters[pity] = 0
-		
 	# Placeholder ending cutscene inspired by The Beginner's Guide
 	print("Game completed! Yay!") 
 	player.freeze_player_body()
@@ -267,7 +264,9 @@ func end_scene() -> void:
 	player.game_complete = true
 	_new_end_tween()
 	_end_tween.tween_interval(_end_scene_length)
-	_end_tween.tween_callback(kill_player)
+	
+	# After cutscene, return to splash
+	_end_tween.tween_callback(_return_to_splash)
 
 	
 func _on_door_used(door: Door) -> void: 
@@ -312,6 +311,9 @@ func _set_alarm(on: bool) -> void:
 	current_room.set_alarm(on)
 	if neighbor_room: 
 		neighbor_room.set_alarm(on)
+
+func _return_to_splash() -> void: 
+	get_tree().change_scene_to_file("res://scenes/splash.tscn")
 
 func _new_end_tween() -> void: 
 	if _end_tween: 

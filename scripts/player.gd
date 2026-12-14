@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal interactable_changed(on: bool)
+
 @export var look_sensitivity := 10
 
 @onready var head: Node3D = $Head
@@ -32,12 +34,11 @@ func _process(delta: float) -> void:
 		flashlight.visible = not flashlight.visible 
 		print("Flashlight: ", flashlight.visible)
 
-			
 	# Interact logic 
 	if Input.is_action_just_pressed("interact") and look_dir.is_colliding(): 
 		var other: Node3D = look_dir.get_collider()
 		if other.has_method("interact"): 
-			other.interact(); 
+			other.interact();
 
 func _physics_process(delta: float) -> void:	
 	# Add the gravity.
