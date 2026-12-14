@@ -3,11 +3,13 @@ extends CharacterBody3D
 @export var look_sensitivity := 10
 
 @onready var head: Node3D = $Head
+@onready var body: CollisionShape3D = $CollisionShape3D
 @onready var flashlight: Light3D = $Head/Flashlight
 @onready var look_dir: RayCast3D = $Head/Camera3D/RayCast3D
 
 var controls_enabled := true
 var speed_multiplier := 1.0
+var game_complete := false
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
@@ -60,6 +62,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 		velocity.z = move_toward(velocity.z, 0, SPEED)
 
+	if game_complete: 
+		velocity.y = JUMP_VELOCITY
+		
 	move_and_slide()
 
 func set_controls_enabled(on: bool) -> void: 

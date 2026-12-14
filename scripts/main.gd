@@ -5,6 +5,7 @@ extends Node3D
 @export var fatal_rooms: Array[PackedScene]
 @export var void_room: PackedScene
 @export var story_rooms: Array[PackedScene]
+@export var end_rooms: Array[PackedScene]
 @export var missing_room: PackedScene
 
 @onready var room_holder: Node3D = $RoomHolder
@@ -18,20 +19,26 @@ var current_room: Room
 var neighbor_room: Room 
 var _fade_speed := 2.0
 var _rng := RandomNumberGenerator.new()
+var _end_tween: Tween
+var _end_scene_length := 5.0
 
 @export var pity_counters := {
 	RoomKinds.Kind.SAFE: 0, 
 	RoomKinds.Kind.HAZARD: 0,
 	RoomKinds.Kind.FATAL: 0,
-	RoomKinds.Kind.STORY: 0
+	RoomKinds.Kind.STORY: 0,
+	RoomKinds.Kind.END: 0,
 }
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	# apparently I have to initialize these in _ready() ?
+	for pity: RoomKinds.Kind in pity_counters: 
+		pity_counters[pity] = 0 
 	respawn()
 	
 func _process(delta: float) -> void:
-	if player.global_position.y < -20.0: 
+	if player.global_position.y < -20.0 or player.global_position.y > 50.0: 
 		kill_player()
 
 func _register_room(room: Room, entry_door: Door = null) -> void: 
@@ -65,17 +72,22 @@ func _register_room(room: Room, entry_door: Door = null) -> void:
 func _get_room_safe() -> Room: 
 	return safe_rooms.pick_random().instantiate() 
 
-func _get_room_story() -> Room: 
-	return story_rooms.pick_random().instantiate()
-
 func _get_room_hazard() -> Room: 
 	return hazard_rooms.pick_random().instantiate()
 
 func _get_room_fatal() -> Room: 
 	return fatal_rooms.pick_random().instantiate()
 	
+func _get_room_void() -> Room: 
+	return void_room.instantiate()
+	
+func _get_room_story() -> Room: 
+	return story_rooms.pick_random().instantiate()
+	
+func _get_room_end() -> Room:
+	return end_rooms.pick_random().instantiate()
+	
 func _roll_kind(allow_deadly := true) -> RoomKinds.Kind: 
-	print("Deadly doors included: ", allow_deadly)
 	var kinds: Array[RoomKinds.Kind] = []
 	var weights: Array[float] = []
 	
@@ -86,6 +98,7 @@ func _roll_kind(allow_deadly := true) -> RoomKinds.Kind:
 		if allow_deadly or not RoomKinds.is_deadly(k): 
 			kinds.append(k)
 			if _pity_hit(k): 
+				print(RoomKinds.Kind.find_key(k), " room pity reached")
 				w *= RoomKinds.PITY_MULTIPLIERS[k]
 			weights.append(w)
 
@@ -94,6 +107,9 @@ func _roll_kind(allow_deadly := true) -> RoomKinds.Kind:
 	# If STORY pity is hit and room rolled SAFE, replace with STORY
 	if _pity_hit(RoomKinds.Kind.STORY) and rolled_kind == RoomKinds.Kind.SAFE: 
 		rolled_kind = RoomKinds.Kind.STORY
+	# If END pity is hit and room rolled STORY, replace with END
+	if _pity_hit(RoomKinds.Kind.END) and rolled_kind == RoomKinds.Kind.STORY: 
+		rolled_kind = RoomKinds.Kind.END
 	
 	return rolled_kind
 
@@ -108,12 +124,14 @@ func _spawn_room_at(door_a: Door) -> Room:
 			room = _get_room_safe()
 		RoomKinds.Kind.HAZARD: 
 			room = _get_room_hazard()
-		RoomKinds.Kind.STORY: 
-			room = _get_room_story()
 		RoomKinds.Kind.FATAL: 
 			room = _get_room_fatal()
 		RoomKinds.Kind.VOID:
-			room = void_room.instantiate()
+			room = _get_room_void()
+		RoomKinds.Kind.STORY: 
+			room = _get_room_story()
+		RoomKinds.Kind.END: 
+			room = _get_room_end()
 		_: 
 			room = missing_room.instantiate()
 	
@@ -137,7 +155,30 @@ func _spawn_room_at(door_a: Door) -> Room:
 	_register_room(room, door_b) 
 	
 	return room
-	
+
+func _record_encounter(kind: RoomKinds.Kind) -> void: 
+	# SAFE rooms increment room encounters
+	if kind == RoomKinds.Kind.SAFE: 
+		print(RoomKinds.Kind.find_key(kind), " room encountered")
+		pity_counters[kind] += 1
+	else: 
+		print(RoomKinds.Kind.find_key(kind), " room encountered")
+		pity_counters[RoomKinds.Kind.SAFE] = 0
+		
+	# STORY rooms increment END pity 
+	if kind == RoomKinds.Kind.STORY: 
+		pity_counters[RoomKinds.Kind.END] += 1
+		
+	# All other room encounters count how many encounters since last encountered this particular type
+	for pity: RoomKinds.Kind in pity_counters: 
+		if pity != RoomKinds.Kind.SAFE and pity != RoomKinds.Kind.END: 
+			if pity == kind: 
+				pity_counters[pity] = 0
+				print(RoomKinds.Kind.find_key(pity), " pity reset")
+			else: 
+				pity_counters[pity] += 1
+		print(RoomKinds.Kind.find_key(pity), " room:", pity_counters[pity])
+
 func _on_player_entered_room(room: Room) -> void: 
 	print("Entering ", RoomKinds.Kind.find_key(room.kind))
 	
@@ -151,14 +192,20 @@ func _on_player_entered_room(room: Room) -> void:
 
 	if room == current_room: 
 		return 
-		
+	
+	# Record HAZARD room encounters at room entry
+	if not room.encounter_counted and room.kind == RoomKinds.Kind.HAZARD: 
+		_record_encounter(room.kind)
+		room.encounter_counted = true
+	
 	neighbor_room = current_room # the room player just left becomes the one behind them 
 	current_room = room 
 
 func kill_player() -> void: 
-	# TODO: add additional death effects
-	print("Player died! Respawning...")
-	respawn()
+	if player.controls_enabled == true: 
+		# TODO: add additional death effects
+		print("Player died! Respawning...")
+		respawn()
 
 # Respawns player to the center of a safe room
 func respawn() -> void: 
@@ -186,12 +233,17 @@ func respawn() -> void:
 	# Spawn Player at Room's Spawn Point
 	player.set_speed_multiplier(1.0)
 	player.freeze_player_body()
+	player.game_complete = false
+	player.body.disabled = false
 	player.global_position = new_room.get_node("SpawnPoint").global_position
 	
 	# Wire new door
 	neighbor_room = null 
 	current_room = new_room as Room 
 	_register_room(new_room)
+	
+	# Do not increment safe room counter upon respawn
+	current_room.encounter_counted = true 
 	
 	# Fade in 
 	var fade_back_in = create_tween()
@@ -203,10 +255,31 @@ func respawn() -> void:
 	# Re-enable player movement 
 	player.set_controls_enabled(true)
 	
-func _on_door_used(door: Node3D) -> void: 
+func end_scene() -> void: 
+	# Reset pity for new run
+	for pity: RoomKinds.Kind in pity_counters: 
+		pity_counters[pity] = 0
+		
+	# Placeholder ending cutscene inspired by The Beginner's Guide
+	print("Game completed! Yay!") 
+	player.freeze_player_body()
+	player.body.disabled = true
+	player.game_complete = true
+	_new_end_tween()
+	_end_tween.tween_interval(_end_scene_length)
+	_end_tween.tween_callback(kill_player)
+
+	
+func _on_door_used(door: Door) -> void: 
 	print("Door used: ", door.name)
 	if neighbor_room != null: # one open doorway at a time
 		return 
+	
+	# Record FATAL door encounters at door open
+	if door.kind == RoomKinds.Kind.FATAL: 
+		print("Fatal door encountered")
+		_record_encounter(door.kind)
+
 	neighbor_room = _spawn_room_at(door)
 	door.open()
 
@@ -215,6 +288,16 @@ func _on_door_closed() -> void:
 		return 
 	neighbor_room.queue_free()
 	neighbor_room = null
+	if current_room.all_doors_closed(): 
+		if current_room.kind == RoomKinds.Kind.END: 
+			end_scene()
+			
+		# Mark relevant room types as encountered
+		if current_room.kind == RoomKinds.Kind.SAFE or current_room.kind == RoomKinds.Kind.STORY: 
+			if not current_room.encounter_counted:
+				_record_encounter(current_room.kind)
+				print(RoomKinds.Kind.find_key(current_room.kind), " room encountered")
+				current_room.encounter_counted = true
 
 func _on_door_reroll(door: Door) -> void:
 	print("Room move complete... connecting new door to ", door.name)
@@ -229,3 +312,8 @@ func _set_alarm(on: bool) -> void:
 	current_room.set_alarm(on)
 	if neighbor_room: 
 		neighbor_room.set_alarm(on)
+
+func _new_end_tween() -> void: 
+	if _end_tween: 
+		_end_tween.kill()
+	_end_tween = create_tween()

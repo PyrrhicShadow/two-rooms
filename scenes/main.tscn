@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://b35j4mobuduxy" path="res://scenes/room_fatal.tscn" id="7_tipki"]
 [ext_resource type="PackedScene" uid="uid://t1j5xoqlgkfn" path="res://scenes/room_missing.tscn" id="9_choun"]
 [ext_resource type="PackedScene" uid="uid://bbckpqboqvmj3" path="res://scenes/room_story.tscn" id="9_ya4ey"]
+[ext_resource type="PackedScene" uid="uid://ducmebyhcrlo8" path="res://scenes/room_end.tscn" id="10_eb6dy"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
@@ -23,6 +24,7 @@ hazard_rooms = Array[PackedScene]([ExtResource("6_choun")])
 fatal_rooms = Array[PackedScene]([ExtResource("7_tipki")])
 void_room = ExtResource("6_o6xl0")
 story_rooms = Array[PackedScene]([ExtResource("9_ya4ey")])
+end_rooms = Array[PackedScene]([ExtResource("10_eb6dy")])
 missing_room = ExtResource("9_choun")
 
 [node name="RoomHolder" type="Node3D" parent="." unique_id=401133457]

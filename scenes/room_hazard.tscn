@@ -6,7 +6,7 @@
 albedo_color = Color(0.26666668, 0.8980392, 0.25490198, 1)
 
 [node name="Room" unique_id=1566731268 instance=ExtResource("1_heed4")]
-kind = 3
+kind = 1
 
 [node name="Interior" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="0" unique_id=101073549]
 material = SubResource("StandardMaterial3D_85g3d")

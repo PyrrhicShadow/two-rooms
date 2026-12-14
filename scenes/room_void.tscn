@@ -6,7 +6,7 @@
 [node name="Room" type="Node3D" unique_id=990984348]
 visible = false
 script = ExtResource("1_s8n5a")
-kind = 1
+kind = 3
 
 [node name="Doors" type="Node3D" parent="." unique_id=1064860287]
 

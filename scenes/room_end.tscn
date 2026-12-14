@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ducmebyhcrlo8"]
+
+[ext_resource type="PackedScene" uid="uid://i7i0edqicy0j" path="res://scenes/room.tscn" id="1_s6wdt"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pi7k5"]
+albedo_color = Color(0.6901961, 0.9411765, 0.9411765, 1)
+
+[node name="Room" unique_id=1566731268 instance=ExtResource("1_s6wdt")]
+kind = 5
+
+[node name="Interior" parent="CSGBox3D" parent_id_path=PackedInt32Array(284344114) index="0" unique_id=101073549]
+material = SubResource("StandardMaterial3D_pi7k5")

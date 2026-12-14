@@ -5,10 +5,10 @@ class_name RoomKinds
 # HAZARD: enviornmental hazards that won't kill you
 # STORY: contains required lore
 # END: game win condition room
-enum Kind { SAFE, VOID, FATAL, HAZARD, STORY, END }
+enum Kind { SAFE, HAZARD, FATAL, VOID, STORY, END }
 
 const BASE_WIEGHTS := {
-	Kind.SAFE: 50, Kind.HAZARD: 15.0, Kind.FATAL: 10.0, Kind.STORY: 5.0, Kind.VOID: 20.0, 
+	Kind.SAFE: 50, Kind.HAZARD: 15.0, Kind.FATAL: 10.0, Kind.VOID: 20.0, Kind.STORY: 5.0, Kind.END: 0.0
 }
 
 const PITY_THRESHOLDS := {
@@ -16,7 +16,7 @@ const PITY_THRESHOLDS := {
 }
 
 const PITY_MULTIPLIERS := {
-	Kind.SAFE: 0.25, Kind.HAZARD: 3.0, Kind.FATAL: 3.0
+	Kind.SAFE: 0.25, Kind.HAZARD: 3.0, Kind.FATAL: 3.0, Kind.STORY: 1.0, Kind.END: 1.0
 }
 
 static func is_deadly(k: Kind) -> bool: 

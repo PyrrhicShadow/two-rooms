@@ -10,6 +10,7 @@ signal player_entered(room: Room)
 @export var kind := RoomKinds.Kind.SAFE
 
 var base_light_color: Color 
+var encounter_counted := false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -37,3 +38,12 @@ func get_doors() -> Array[Door]:
 			result.append(d)
 
 	return result
+
+func all_doors_closed() -> bool: 
+	var current_doors = get_doors() 
+	
+	for d: Door in current_doors: 
+		if d.is_open: 
+			return false
+			
+	return true
